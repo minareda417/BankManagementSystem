@@ -21,7 +21,17 @@ def escape_sql(text):
 
 def generate_seed_file():
     with open("seed_bank_data.sql", "w", encoding="utf-8") as f:
-        f.write("USE BANK;\n\n")
+        f.write("USE bank;\n\n")
+        
+        f.write("-- ==========================================\n")
+        f.write("-- 0. CLEANUP & RESET AUTO_INCREMENT\n")
+        f.write("-- ==========================================\n")
+        f.write("SET FOREIGN_KEY_CHECKS = 0;\n")
+        tables = ['LoanPayments', 'Loan', 'Transactions', 'Account', 'Customer', 'Admin', 'LoanType', 'AccountType', 'Branch']
+        for table in tables:
+            f.write(f"TRUNCATE TABLE {table};\n")
+        f.write("SET FOREIGN_KEY_CHECKS = 1;\n\n")
+
         f.write("-- ==========================================\n")
         f.write("-- 1. LOOKUP TABLES (Branches, Types, Admins)\n")
         f.write("-- ==========================================\n\n")
@@ -60,7 +70,8 @@ def generate_seed_file():
             username = escape_sql(fake_en.user_name())
             password = "hashed_password_123" # In reality, hash this!
             email = escape_sql(fake_en.company_email())
-            address = escape_sql(fake.address())
+            # Replace literal newlines with commas for clean SQL
+            address = escape_sql(fake.address().replace('\n', ', ')) 
             phone = fake.numerify('01#########')
             f.write(f"INSERT INTO Admin (name, username, password, email, address, phone_number) VALUES ('{name}', '{username}', '{password}', '{email}', '{address}', '{phone}');\n")
         f.write("\n")
@@ -80,12 +91,13 @@ def generate_seed_file():
             f.write(f"INSERT INTO Customer (name, phone_number, address, birthday, national_id, profession) VALUES ('{name}', '{phone}', '{address}', '{birthday}', '{national_id}', '{profession}');\n")
         f.write("\n")
 
-        # 6. Accounts
+        # 6. Accounts (Initial/Opening Balances)
         for i in range(1, NUM_ACCOUNTS + 1):
             customer_id = random.randint(1, NUM_CUSTOMERS)
             branch_id = random.randint(1, len(alex_neighborhoods))
             type_id = random.randint(1, len(account_types))
-            balance = round(random.uniform(500.0, 50000.0), 2)
+            # Start balances sufficiently high so triggers processing seeded transactions don't drive them negative
+            balance = round(random.uniform(25000.0, 150000.0), 2)
             f.write(f"INSERT INTO Account (customer_id, branch_id, type_id, balance) VALUES ({customer_id}, {branch_id}, {type_id}, {balance});\n")
         f.write("\n")
 
@@ -104,7 +116,7 @@ def generate_seed_file():
             # Generate date in the past year up to May 2026
             days_ago = random.randint(0, 365)
             trans_date = CURRENT_DATE - timedelta(days=days_ago)
-            amount = round(random.uniform(10.0, 5000.0), 2)
+            amount = round(random.uniform(10.0, 3000.0), 2)
             status = random.choices(statuses, weights=[0.8, 0.1, 0.1])[0]
             
             f.write(f"INSERT INTO Transactions (sender_id, receiver_id, transaction_time, amount, status) VALUES ({sender_id}, {receiver_id}, '{trans_date.strftime('%Y-%m-%d %H:%M:%S')}', {amount}, '{status}');\n")

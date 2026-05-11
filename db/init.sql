@@ -1,26 +1,26 @@
-CREATE DATABASE IF NOT EXISTS BANK;
+CREATE DATABASE IF NOT EXISTS bank;
 
-USE BANK;
+USE bank;
 
 CREATE TABLE Branch (
     branch_id INT PRIMARY KEY AUTO_INCREMENT,
-    name VARCHAR(30) NOT NULL,
-    address VARCHAR(30) NOT NULL
+    name VARCHAR(50) NOT NULL,
+    address TEXT NOT NULL
 );
 
 CREATE TABLE Customer (
     customer_id INT PRIMARY KEY AUTO_INCREMENT,
-    name VARCHAR(30) NOT NULL,
+    name VARCHAR(50) NOT NULL,
     phone_number VARCHAR(11) NOT NULL UNIQUE,
-    address VARCHAR(30) NOT NULL,
+    address TEXT NOT NULL,
     birthday DATE NOT NULL,
     national_id VARCHAR(14) NOT NULL UNIQUE,
-    profession VARCHAR(30) -- Removed trailing comma
+    profession VARCHAR(50) -- Removed trailing comma
 );
 
 CREATE TABLE AccountType (
     type_id INT PRIMARY KEY AUTO_INCREMENT,
-    name VARCHAR(20) NOT NULL UNIQUE,
+    name VARCHAR(30) NOT NULL UNIQUE,
     interest_rate DECIMAL(5,4),
     min_balance_required DECIMAL(10,2)
 );
@@ -40,7 +40,7 @@ CREATE TABLE Transactions (
     transaction_id INT PRIMARY KEY AUTO_INCREMENT,
     sender_id INT NOT NULL,   
     receiver_id INT NOT NULL,
-    transaction_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    transaction_time DATETIME DEFAULT CURRENT_TIMESTAMP,
     amount DECIMAL(17, 2) NOT NULL,
     status ENUM('accepted', 'rejected', 'pending') NOT NULL, 
     FOREIGN KEY (sender_id) REFERENCES Account(account_id),
@@ -82,11 +82,11 @@ CREATE TABLE LoanPayments (
 
 CREATE TABLE Admin (
     admin_id INT PRIMARY KEY AUTO_INCREMENT,
-    name VARCHAR(30) NOT NULL,
-    username VARCHAR(30) NOT NULL UNIQUE,
-    password VARCHAR(30) NOT NULL,
-    email VARCHAR(30) NOT NULL,
-    address VARCHAR(30) NOT NULL,
+    name VARCHAR(50) NOT NULL,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    password VARCHAR(50) NOT NULL,
+    email VARCHAR(50) NOT NULL,
+    address TEXT NOT NULL,
     phone_number VARCHAR(11) NOT NULL UNIQUE 
 );
 

@@ -1,7 +1,5 @@
 FROM mariadb:10.11
 
-ENV TZ="Africa/Cairo"
-
 ENV MARIADB_ROOT_PASSWORD=rootpassword
 ENV MARIADB_DATABASE=bank
 ENV MARIADB_USER=user

@@ -9,7 +9,7 @@ class Login(BaseModel):
     password: str
 
 class LoginResponse(BaseModel):
-    user_id: int
+    userId: int
     name: str
     email: EmailStr
     address: str
@@ -20,49 +20,49 @@ class BranchCreate(BaseModel):
 
 class CustomerCreate(BaseModel):
     name: str
-    phone_number: str
+    phoneNumber: str
     address: str
     birthday: date
-    national_id: str
+    nationalId: str
     profession: str
 
 class AccountTypeCreate(BaseModel):
     name: str
-    interest_rate: float
-    min_balance_required: float
+    interestRate: float
+    minBalanceRequired: float
 
 class AccountCreate(BaseModel):
-    customer_id: int
-    branch_id: int
-    type_id: int
+    customerId: int
+    branch_Id: int
+    typeId: int
     balance: float
 
 class TransactionCreate(BaseModel):
-    sender_id: int
-    receiver_id: int
-    transaction_time: Optional[datetime] = None
+    senderId: int
+    receiverId: int
+    transactionTime: Optional[datetime] = None
     amount: float
     status: Literal['accepted', 'rejected', 'pending']
 
 class LoanTypeCreate(BaseModel):
     name: str
-    interest_rate: float
-    is_secured: bool
-    duration_in_months = int
+    interestRate: float
+    isSecured: bool
+    durationInMonths = int
 
 class LoanCreate(BaseModel):
-    customer_id: int
-    loan_type_id: int
-    principal_payment: float
-    current_balance: float
-    origination_date: date
-    maturity_date: date
+    customerId: int
+    loanTypeId: int
+    principalPayment: float
+    currentBalance: float
+    originationDate: date
+    maturityDate: date
     status: Literal['Active', 'Closed', 'Defaulted', 'In Collections'] = 'Active'
 
 class LoanPaymentCreate(BaseModel):
     loan_id: int
-    payment_date: Optional[datetime] = None
-    total_amount_paid: float
-    principal_portion: float
-    interest_portion: float
-    late_fee_assessed: float
+    paymentDate: Optional[datetime] = None
+    totalAmountPaid: float
+    principalPortion: float
+    interestPortion: float
+    lateFeeAssessed: float
