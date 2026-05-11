@@ -20,16 +20,16 @@ CREATE TABLE Customer (
 
 CREATE TABLE AccountType (
     type_id INT PRIMARY KEY AUTO_INCREMENT,
-    name VARCHAR(20) NOT NULL UNIQUE, -- Increased VARCHAR to fit "Money Market"
+    name VARCHAR(20) NOT NULL UNIQUE,
     interest_rate DECIMAL(5,4),
     min_balance_required DECIMAL(10,2)
 );
 
 CREATE TABLE Account (
     account_id INT PRIMARY KEY AUTO_INCREMENT,
-    customer_id INT NOT NULL, -- Column declared before FK
-    branch_id INT,            -- Column declared before FK
-    type_id INT NOT NULL,     -- Column declared before FK
+    customer_id INT NOT NULL,
+    branch_id INT,          
+    type_id INT NOT NULL,   
     balance DECIMAL(17, 2) NOT NULL DEFAULT 0.00,
     FOREIGN KEY(customer_id) REFERENCES Customer (customer_id) ON DELETE CASCADE,
     FOREIGN KEY(branch_id) REFERENCES Branch (branch_id) ON DELETE SET NULL,
@@ -38,19 +38,19 @@ CREATE TABLE Account (
 
 CREATE TABLE Transactions (
     transaction_id INT PRIMARY KEY AUTO_INCREMENT,
-    sender_id INT NOT NULL,   -- Column declared before FK
-    receiver_id INT NOT NULL, -- Column declared before FK
+    sender_id INT NOT NULL,   
+    receiver_id INT NOT NULL,
     transaction_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     amount DECIMAL(17, 2) NOT NULL,
-    status ENUM('accepted', 'rejected', 'pending') NOT NULL, -- Fixed typo
+    status ENUM('accepted', 'rejected', 'pending') NOT NULL, 
     FOREIGN KEY (sender_id) REFERENCES Account(account_id),
     FOREIGN KEY (receiver_id) REFERENCES Account(account_id)
 );
 
 CREATE TABLE LoanType (
-    loan_type_id INT PRIMARY KEY AUTO_INCREMENT, -- Renamed for clarity
+    loan_type_id INT PRIMARY KEY AUTO_INCREMENT, 
     name VARCHAR(50) NOT NULL UNIQUE,
-    interest_rate DECIMAL(5, 4),                 -- Added missing comma
+    interest_rate DECIMAL(5, 4),    
     is_secured BOOLEAN,
     duration_in_months INT 
 );
@@ -65,7 +65,7 @@ CREATE TABLE Loan (
     MaturityDate DATE,             
     Status VARCHAR(20) DEFAULT 'Active', 
     FOREIGN KEY (CustomerID) REFERENCES Customer(customer_id) ON DELETE CASCADE,
-    FOREIGN KEY (LoanTypeID) REFERENCES LoanType(loan_type_id), -- Fixed mapping
+    FOREIGN KEY (LoanTypeID) REFERENCES LoanType(loan_type_id),
     CONSTRAINT chk_loan_status CHECK (Status IN ('Active', 'Closed', 'Defaulted', 'In Collections'))
 );
 
@@ -76,7 +76,7 @@ CREATE TABLE LoanPayments (
     TotalAmountPaid DECIMAL(10,2) NOT NULL,
     PrincipalPortion DECIMAL(10,2) NOT NULL,
     InterestPortion DECIMAL(10,2) NOT NULL,
-    LateFeeAssessed DECIMAL(10,2) DEFAULT 0.00, -- Removed trailing comma
+    LateFeeAssessed DECIMAL(10,2) DEFAULT 0.00,
     FOREIGN KEY (LoanID) REFERENCES Loan(LoanID)
 );
 
