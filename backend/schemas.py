@@ -1,5 +1,5 @@
 from pydantic import BaseModel, EmailStr
-from datetime import aware,date, datetime
+from datetime import date, datetime
 from typing import List, Optional, Literal
 from datetime import date
 from enum import Enum
@@ -48,7 +48,7 @@ class LoanTypeCreate(BaseModel):
     name: str
     interestRate: float
     isSecured: bool
-    durationInMonths = int
+    durationInMonths : int
 
 class LoanCreate(BaseModel):
     customerId: int

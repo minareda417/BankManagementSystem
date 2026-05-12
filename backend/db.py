@@ -6,13 +6,13 @@ from sqlalchemy.orm import sessionmaker
 
 config = {
     'host': '127.0.0.1',
-    'port': 3306,
+    'port': 3300,
     'user': 'user',
     'password': '123',
     'database': 'bank'
 }
 
-SQLALCHEMY_DATABASE_URL = f"mariadb+mariadbconnector://{config['user']}:{config['password']}!@{config['host']}:{config['port']}/{config['database']}"
+SQLALCHEMY_DATABASE_URL = f"mariadb+mariadbconnector://{config['user']}:{config['password']}@{config['host']}:{config['port']}/{config['database']}"
 
 engine = create_engine(SQLALCHEMY_DATABASE_URL, pool_pre_ping=True)
 
