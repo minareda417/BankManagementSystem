@@ -1,3 +1,4 @@
+from backend.middleware.validateJWT import get_current_user
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from ..db import get_db
@@ -8,7 +9,7 @@ transactionRouter = APIRouter(tags=["Transaction"])
 
 
 @transactionRouter.post("/transfer", status_code=status.HTTP_201_CREATED)
-def create_transaction(payload: TransactionCreate, db: Session = Depends(get_db)):
+def create_transaction(payload: TransactionCreate, db: Session = Depends(get_db), current_user: str = Depends(get_current_user)):
     try:
         sender_account = (
             db.query(Account)

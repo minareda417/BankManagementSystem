@@ -1,3 +1,4 @@
+from backend.middleware.validateJWT import get_current_user
 from fastapi import APIRouter, Depends, HTTPException, status  # type: ignore
 from sqlalchemy.orm import Session  # type: ignore
 from ..db import get_db
@@ -8,7 +9,9 @@ customerRouter = APIRouter(tags=["Customer"])
 
 
 @customerRouter.get("/getallcustomersinfo", status_code=status.HTTP_200_OK)
-def get_all_customers_info(db: Session = Depends(get_db)):
+def get_all_customers_info(
+    db: Session = Depends(get_db), current_user: str = Depends(get_current_user)
+):
     try:
         customers = db.query(Customer).all()
 
@@ -37,7 +40,11 @@ def get_all_customers_info(db: Session = Depends(get_db)):
 
 
 @customerRouter.get("/getcustomerinfo/{customer_id}", status_code=status.HTTP_200_OK)
-def get_customer_info(customer_id: int, db: Session = Depends(get_db)):
+def get_customer_info(
+    customer_id: int,
+    db: Session = Depends(get_db),
+    current_user: str = Depends(get_current_user),
+):
     try:
         customer = (
             db.query(Customer).filter(Customer.customer_id == customer_id).first()
@@ -64,7 +71,11 @@ def get_customer_info(customer_id: int, db: Session = Depends(get_db)):
 
 
 @customerRouter.post("/addnewcustomer", status_code=status.HTTP_201_CREATED)
-def add_new_customer(payload: CustomerCreate, db: Session = Depends(get_db)):
+def add_new_customer(
+    payload: CustomerCreate,
+    db: Session = Depends(get_db),
+    current_user: str = Depends(get_current_user),
+):
     try:
         customer = Customer(
             name=payload.name,
@@ -92,7 +103,11 @@ def add_new_customer(payload: CustomerCreate, db: Session = Depends(get_db)):
 
 
 @customerRouter.delete("/deletecustomer/{customer_id}", status_code=status.HTTP_200_OK)
-def delete_customer(customer_id: int, db: Session = Depends(get_db)):
+def delete_customer(
+    customer_id: int,
+    db: Session = Depends(get_db),
+    current_user: str = Depends(get_current_user),
+):
     try:
         customer = (
             db.query(Customer).filter(Customer.customer_id == customer_id).first()
@@ -109,7 +124,10 @@ def delete_customer(customer_id: int, db: Session = Depends(get_db)):
 
 @customerRouter.put("/updatecustomer/{customer_id}", status_code=status.HTTP_200_OK)
 def update_customer(
-    payload: CustomerUpdate, customer_id: int, db: Session = Depends(get_db)
+    payload: CustomerUpdate,
+    customer_id: int,
+    db: Session = Depends(get_db),
+    current_user: str = Depends(get_current_user),
 ):
     try:
         customer = (
