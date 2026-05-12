@@ -3,3 +3,4 @@ uvicorn
 faker
 mariadb
 pydantic
+sqlalchemy
