@@ -33,8 +33,8 @@ def create_transaction(payload: TransactionCreate, db: Session = Depends(get_db)
             )
 
         # STEP 2: The Balance Transfer
-        sender_account.balance = sender_account.balance - payload.amount
-        receiver_account.balance = receiver_account.balance + payload.amount
+        # sender_account.balance = sender_account.balance - payload.amount
+        # receiver_account.balance = receiver_account.balance + payload.amount
 
         # STEP 3: Record the Transaction
         new_transaction = Transactions(
