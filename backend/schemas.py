@@ -18,6 +18,10 @@ class BranchCreate(BaseModel):
     name: str
     address: str
 
+class BranchUpdate(BaseModel):
+    name: Optional[str] = None
+    address: Optional[str] = None
+
 class CustomerCreate(BaseModel):
     name: str
     phoneNumber: str
