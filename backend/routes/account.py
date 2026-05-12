@@ -84,7 +84,7 @@ def create_account(payload: AccountCreate, db: Session = Depends(get_db)):
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@accountRouter.delete("{/id}", status_code=status.HTTP_200_OK)
+@accountRouter.delete("/{id}", status_code=status.HTTP_200_OK)
 def delete_account(id: int, db: Session = Depends(get_db)):
     try:
         account = db.query(Account).filter(Account.account_id == id).first()
