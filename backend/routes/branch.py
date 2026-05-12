@@ -1,14 +1,17 @@
+from backend.middleware.validateJWT import get_current_user
 from backend.models import Branch
 from backend.schemas import BranchCreate, BranchUpdate
 from fastapi import APIRouter, Depends, HTTPException, status  # type: ignore
 from sqlalchemy.orm import Session  # type: ignore
 from ..db import get_db
 
-branchRouter = APIRouter(prefix="/branch", tags=["Branch"])
+branchRouter = APIRouter(tags=["Branch"])
 
 
 @branchRouter.get("/getallbranchesinfo", status_code=status.HTTP_200_OK)
-def get_all_branches_info(db: Session = Depends(get_db)):
+def get_all_branches_info(
+    db: Session = Depends(get_db), current_user: str = Depends(get_current_user)
+):
     try:
         branches = db.query(Branch).all()
 
@@ -29,7 +32,11 @@ def get_all_branches_info(db: Session = Depends(get_db)):
 
 
 @branchRouter.get("/getbranchinfo/{branch_id}", status_code=status.HTTP_200_OK)
-def get_branch_info(branch_id: int, db: Session = Depends(get_db)):
+def get_branch_info(
+    branch_id: int,
+    db: Session = Depends(get_db),
+    current_user: str = Depends(get_current_user),
+):
     try:
         branch = db.query(Branch).filter(Branch.branch_id == branch_id).first()
         if not branch:
@@ -45,7 +52,11 @@ def get_branch_info(branch_id: int, db: Session = Depends(get_db)):
 
 
 @branchRouter.post("/addnewbranch", status_code=status.HTTP_201_CREATED)
-def add_new_branch(payload: BranchCreate, db: Session = Depends(get_db)):
+def add_new_branch(
+    payload: BranchCreate,
+    db: Session = Depends(get_db),
+    current_user: str = Depends(get_current_user),
+):
     try:
         branch = Branch(
             name=payload.name,
@@ -65,10 +76,12 @@ def add_new_branch(payload: BranchCreate, db: Session = Depends(get_db)):
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@branchRouter.delete(
-    "/deletebranch/{branch_id}", status_code=status.HTTP_200_OK
-)
-def delete_branch(branch_id: int, db: Session = Depends(get_db)):
+@branchRouter.delete("/deletebranch/{branch_id}", status_code=status.HTTP_200_OK)
+def delete_branch(
+    branch_id: int,
+    db: Session = Depends(get_db),
+    current_user: str = Depends(get_current_user),
+):
     try:
         branch = db.query(Branch).filter(Branch.branch_id == branch_id).first()
         if not branch:
@@ -82,7 +95,12 @@ def delete_branch(branch_id: int, db: Session = Depends(get_db)):
 
 
 @branchRouter.put("/updatebranch/{branch_id}", status_code=status.HTTP_200_OK)
-def update_branch(payload: BranchUpdate, branch_id: int, db: Session = Depends(get_db)):
+def update_branch(
+    payload: BranchUpdate,
+    branch_id: int,
+    db: Session = Depends(get_db),
+    current_user: str = Depends(get_current_user),
+):
     try:
         branch = db.query(Branch).filter(Branch.branch_id == branch_id).first()
         if not branch:

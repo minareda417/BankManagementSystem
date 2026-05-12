@@ -1,3 +1,4 @@
+from backend.middleware.validateJWT import get_current_user
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from ..db import get_db
@@ -8,7 +9,11 @@ accountRouter = APIRouter(tags=["Account"])
 
 
 @accountRouter.get("/{id}/info", status_code=status.HTTP_200_OK)
-def get_account_info(id: int, db: Session = Depends(get_db)):
+def get_account_info(
+    id: int,
+    db: Session = Depends(get_db),
+    current_user: str = Depends(get_current_user),
+):
     try:
         account = db.query(Account).filter(Account.account_id == id).first()
 
@@ -29,7 +34,11 @@ def get_account_info(id: int, db: Session = Depends(get_db)):
 
 
 @accountRouter.post("/add", status_code=status.HTTP_201_CREATED)
-def create_account(payload: AccountCreate, db: Session = Depends(get_db)):
+def create_account(
+    payload: AccountCreate,
+    db: Session = Depends(get_db),
+    current_user: str = Depends(get_current_user),
+):
     try:
         customer = (
             db.query(Customer)
@@ -85,7 +94,11 @@ def create_account(payload: AccountCreate, db: Session = Depends(get_db)):
 
 
 @accountRouter.delete("/{id}", status_code=status.HTTP_200_OK)
-def delete_account(id: int, db: Session = Depends(get_db)):
+def delete_account(
+    id: int,
+    db: Session = Depends(get_db),
+    current_user: str = Depends(get_current_user),
+):
     try:
         account = db.query(Account).filter(Account.account_id == id).first()
 
