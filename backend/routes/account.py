@@ -8,7 +8,7 @@ from ..schemas import AccountCreate
 accountRouter = APIRouter(tags=["Account"])
 
 
-@accountRouter.get("/{id}/info", status_code=status.HTTP_200_OK)
+@accountRouter.get("/info/{id}", status_code=status.HTTP_200_OK)
 def get_account_info(
     id: int,
     db: Session = Depends(get_db),
@@ -112,5 +112,5 @@ def delete_account(
 
     except HTTPException as e:
         raise e
-    except HTTPException as e:
+    except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
