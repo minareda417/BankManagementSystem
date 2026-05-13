@@ -6,7 +6,35 @@ from ..models import Customer, Branch, AccountType, Account
 from ..schemas import AccountCreate
 
 accountRouter = APIRouter(tags=["Account"])
+@accountRouter.get("/getallaccountsinfo", status_code=status.HTTP_200_OK)
+def get_account_info(
+    db: Session = Depends(get_db),
+    current_user: str = Depends(get_current_user),
+):
+    try:
+        all_accounts = db.query(Account).all()
 
+        if not all_accounts:
+            raise HTTPException(status_code=404, detail="Account not found")
+
+        def _serialize(account):
+            return {
+                "account_id": getattr(account, "account_id", None),
+                "customer_id": getattr(account, "customer_id", None),
+                "branch_id": getattr(account, "branch_id", None),
+                "type_id": getattr(account, "type_id", None),
+                "balance": getattr(account, "balance", None),
+            }
+
+        return (
+            [_serialize(account) for account in all_accounts]
+            if all_accounts is not None
+            else {"message": "No customers in the bank"}
+        )
+    except HTTPException as e:
+        raise e
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 @accountRouter.get("/getaccountinfo/{account_id}", status_code=status.HTTP_200_OK)
 def get_account_info(
@@ -86,11 +114,11 @@ def create_account(
                 detail=f"Customer ID {payload.customerId} not found",
             )
 
-        branch = db.query(Branch).filter(Branch.branch_id == payload.branch_Id).first()
+        branch = db.query(Branch).filter(Branch.branch_id == payload.branchId).first()
         if not branch:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"Branch ID {payload.branch_Id} not found",
+                detail=f"Branch ID {payload.branchId} not found",
             )
 
         account_type = (
@@ -104,7 +132,7 @@ def create_account(
 
         new_account = Account(
             customer_id=payload.customerId,
-            branch_id=payload.branch_Id,
+            branch_id=payload.branchId,
             type_id=payload.typeId,
             balance=payload.balance,
         )

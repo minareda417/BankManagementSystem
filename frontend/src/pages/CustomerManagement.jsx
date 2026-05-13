@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import apiService from '../services/apiService';
+import {useApiService} from '../services/apiService';
 
 function CustomerManagement() {
+  const apiService = useApiService();
   const [customers, setCustomers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -29,7 +30,7 @@ function CustomerManagement() {
   const loadCustomers = async () => {
     try {
       const response = await apiService.getCustomers();
-      setCustomers(response.data);
+      setCustomers(response);
     } catch (error) {
       console.error('Error loading customers:', error);
     } finally {
@@ -37,7 +38,7 @@ function CustomerManagement() {
     }
   };
 
-  const handleSearch = async (e) => {
+  const handleSearch = (e) => {
     e.preventDefault();
     setErrorMessage('');
     setSearchResults([]);
@@ -48,9 +49,17 @@ function CustomerManagement() {
     }
 
     try {
-      const response = await apiService.searchCustomers(searchQuery, searchType);
-      if (response.data && response.data.length > 0) {
-        setSearchResults(response.data);
+      // Convert query to lowercase for case-insensitive search
+      const query = searchQuery.toLowerCase().trim();
+      
+      // Filter the local customers array instead of making an API call
+      const results = customers.filter(customer => {
+        const fieldValue = customer[searchType] ? String(customer[searchType]).toLowerCase() : '';
+        return fieldValue.includes(query);
+      });
+
+      if (results.length > 0) {
+        setSearchResults(results);
       } else {
         setErrorMessage('No customers found. You can create a new customer record.');
       }
@@ -97,7 +106,9 @@ function CustomerManagement() {
         await apiService.updateCustomer(editingId, formData);
         setSuccessMessage('Customer updated successfully!');
       } else {
+        console.log("before create customer")
         await apiService.createCustomer(formData);
+        console.log("after create customer")
         setSuccessMessage('Customer created successfully!');
       }
       await loadCustomers();

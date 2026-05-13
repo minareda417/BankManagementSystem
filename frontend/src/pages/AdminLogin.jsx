@@ -1,104 +1,117 @@
-import React, { useState } from 'react';
-import apiService from '../services/apiService';
+import React, { useState } from "react";
+import { useAuth } from "../context/Auth/AuthContext";
+import {useApiService} from '../services/apiService';
+// import apiService from "../services/apiService";
+
+const API_BASE = "http://localhost:8000";
 
 function AdminLogin({ onLoginSuccess }) {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [authState, setAuthState] = useState('idle'); // idle, authenticating, error
-  const [errorMessage, setErrorMessage] = useState('');
+  const apiService = useApiService();
+	const [username, setUsername] = useState("");
+	const [password, setPassword] = useState("");
+	const [authState, setAuthState] = useState("idle"); // idle, authenticating, error
+	const [errorMessage, setErrorMessage] = useState("");
+	const { login } = useAuth();
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setAuthState('authenticating');
-    setErrorMessage('');
+	const handleSubmit = async (e) => {
+		e.preventDefault();
+		setAuthState("authenticating");
+		setErrorMessage("");
 
-    if (!username.trim() || !password.trim()) {
-      setAuthState('error');
-      setErrorMessage('Username and password are required');
-      return;
-    }
+		if (!username.trim() || !password.trim()) {
+			setAuthState("error");
+			setErrorMessage("Username and password are required");
+			return;
+		}
 
-    try {
-      const response = await apiService.authenticateAdmin(username, password);
-      if (response.data) {
-        onLoginSuccess(response.data);
-        setAuthState('idle');
-      }
-    } catch (error) {
-      setAuthState('error');
-      setErrorMessage(error.message || 'Invalid credentials. Please try again.');
-    }
-  };
+		try {
+			const response = await fetch(`${API_BASE}/admin/login`, {
+				method: "POST",
+				headers: { "content-type": "application/json" },
+				body: JSON.stringify({
+					username,
+					password,
+				}),
+			});
 
-  return (
-    <div className="login-container">
-      <div className="login-box">
-        <div className="login-header">
-          <h1>🏦 Bank Management System</h1>
-          <h2>Admin Login</h2>
-          <p className="login-subtitle">Employee-Only Access</p>
-        </div>
+			if (!response.ok) {
+				console.log("Invalid response");
+				return;
+			}
 
-        {authState === 'error' && (
-          <div className="login-error">
-            <p>⚠️ {errorMessage}</p>
-          </div>
-        )}
+			const data = await response.json();
+			const token = data.access_token;
 
-        <form onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label htmlFor="username">Username</label>
-            <input
-              id="username"
-              type="text"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder="Enter your username"
-              disabled={authState === 'authenticating'}
-              autoComplete="username"
-              required
-            />
-          </div>
+			if (!token) {
+				setError("Incorrect token");
+				return;
+			}
+			console.log(username, token);
+			login(username, token);
+			onLoginSuccess(token);
+			// return(token)
+		} catch (error) {
+			setAuthState("error");
+			setErrorMessage(error.message || "Invalid credentials. Please try again.");
+		}
+		console.log("gettting out of the handle submit");
+	};
 
-          <div className="form-group">
-            <label htmlFor="password">Password</label>
-            <input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter your password"
-              disabled={authState === 'authenticating'}
-              autoComplete="current-password"
-              required
-            />
-          </div>
+	return (
+		<div className="login-container">
+			<div className="login-box">
+				<div className="login-header">
+					<h1>🏦 Bank Management System</h1>
+					<h2>Admin Login</h2>
+					<p className="login-subtitle">Employee-Only Access</p>
+				</div>
 
-          <button
-            type="submit"
-            className="btn btn-primary login-button"
-            disabled={authState === 'authenticating'}
-          >
-            {authState === 'authenticating' ? '🔐 Validating Credentials...' : 'Login'}
-          </button>
-        </form>
+				{authState === "error" && (
+					<div className="login-error">
+						<p>⚠️ {errorMessage}</p>
+					</div>
+				)}
 
-        <div className="login-info">
-          <h4>Demo Credentials:</h4>
-          <p><strong>Username:</strong> admin</p>
-          <p><strong>Password:</strong> admin123</p>
-        </div>
+				<form onSubmit={handleSubmit}>
+					<div className="form-group">
+						<label htmlFor="username">Username</label>
+						<input
+							id="username"
+							type="text"
+							value={username}
+							onChange={(e) => setUsername(e.target.value)}
+							placeholder="Enter your username"
+							disabled={authState === "authenticating"}
+							autoComplete="username"
+							required
+						/>
+					</div>
 
-        <div className="login-notes">
-          <p>
-            <strong>State Machine (Authentication):</strong><br />
-            LoggedOut → Authenticating (validates username/password) → LoggedIn ✓<br />
-            Or: Authenticating → Display Error → LoggedOut
-          </p>
-        </div>
-      </div>
+					<div className="form-group">
+						<label htmlFor="password">Password</label>
+						<input
+							id="password"
+							type="password"
+							value={password}
+							onChange={(e) => setPassword(e.target.value)}
+							placeholder="Enter your password"
+							disabled={authState === "authenticating"}
+							autoComplete="current-password"
+							required
+						/>
+					</div>
 
-      <style>{`
+					<button
+						type="submit"
+						className="btn btn-primary login-button"
+						disabled={authState === "authenticating"}
+					>
+						{authState === "authenticating" ? "🔐 Validating Credentials..." : "Login"}
+					</button>
+				</form>
+			</div>
+
+			<style>{`
         .login-container {
           display: flex;
           justify-content: center;
@@ -251,8 +264,8 @@ function AdminLogin({ onLoginSuccess }) {
           }
         }
       `}</style>
-    </div>
-  );
+		</div>
+	);
 }
 
 export default AdminLogin;

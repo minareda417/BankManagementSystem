@@ -17,7 +17,7 @@ def get_all_branches_info(
 
         def _serialize(branch):
             return {
-                "id": getattr(branch, "branch_id", None),
+                "branch_id": getattr(branch, "branch_id", None),
                 "name": getattr(branch, "name", None),
                 "address": getattr(branch, "address", None),
             }
@@ -43,7 +43,7 @@ def get_branch_info(
             raise HTTPException(status_code=404, detail="Branch not found")
 
         return {
-            "id": getattr(branch, "branch_id", None),
+            "branch_id": getattr(branch, "branch_id", None),
             "name": getattr(branch, "name", None),
             "address": getattr(branch, "address", None),
         }
