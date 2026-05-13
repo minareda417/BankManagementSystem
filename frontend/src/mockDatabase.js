@@ -124,6 +124,15 @@ const initialData = {
       transaction_time: "2026-05-12T09:00:00",
       amount: 250.00,
       status: "pending"
+    },
+    {
+      transaction_id: 4,
+      sender_id: 1,
+      receiver_id: 3,
+      transaction_time: "2026-05-12T11:30:00",
+      amount: 50000.00,
+      status: "rejected",
+      rejection_reason: "Insufficient balance"
     }
   ],
 
@@ -181,6 +190,26 @@ const initialData = {
       OriginationDate: "2022-03-20",
       MaturityDate: "2027-03-20",
       Status: "Active"
+    },
+    {
+      LoanID: 4,
+      CustomerID: 1,
+      LoanTypeID: 1,
+      PrincipalAmount: 25000.00,
+      CurrentBalance: 0.00,
+      OriginationDate: "2023-01-01",
+      MaturityDate: "2026-01-01",
+      Status: "Closed"
+    },
+    {
+      LoanID: 5,
+      CustomerID: 2,
+      LoanTypeID: 3,
+      PrincipalAmount: 75000.00,
+      CurrentBalance: 65000.00,
+      OriginationDate: "2021-06-15",
+      MaturityDate: "2026-06-15",
+      Status: "Defaulted"
     }
   ],
 
