@@ -19,7 +19,7 @@ def get_account_info(
         )
 
         if not loan_payments:
-            raise HTTPException(status_code=404, detail="Loan Payments not found")
+            return []
 
         def _serialize(loanType):
             return {

@@ -1,7 +1,7 @@
 from backend.middleware.validateJWT import get_current_user
 from fastapi import APIRouter, Depends, status, HTTPException
 from sqlalchemy.orm import Session
-from ..models import Loan
+from ..models import Loan, LoanPayments
 from ..schemas import *
 from ..db import get_db
 
@@ -25,8 +25,16 @@ def get_all_loans(
                 "loan_type_id": getattr(loan, "LoanTypeID", None),
                 "principal_amount": getattr(loan, "PrincipalAmount", None),
                 "current_balance": getattr(loan, "CurrentBalance", None),
-                "origination_date": getattr(loan, "OriginationDate", None),
-                "maturity_date": getattr(loan, "MaturityDate", None),
+                "origination_date": (
+                    loan.OriginationDate.isoformat()
+                    if getattr(loan, "OriginationDate", None)
+                    else None
+                ),
+                "maturity_date": (
+                    loan.MaturityDate.isoformat()
+                    if getattr(loan, "MaturityDate", None)
+                    else None
+                ),
                 "status": getattr(loan, "Status", None),
             }
 
@@ -92,7 +100,7 @@ def add_new_loan(
             CurrentBalance=payload.currentBalance,
             OriginationDate=payload.originationDate,
             MaturityDate=payload.maturityDate,
-            Status="Active",
+            Status="Pending Approval",
         )
 
         db.add(new_loan)
@@ -100,14 +108,139 @@ def add_new_loan(
         db.refresh(new_loan)
 
         return {
+            "loan_id": new_loan.LoanID,
             "customerId": new_loan.CustomerID,
             "loanTypeId": new_loan.LoanTypeID,
             "principalPayment": new_loan.PrincipalAmount,
             "currentBalance": new_loan.CurrentBalance,
-            "originationDate": new_loan.OriginationDate,
-            "maturityDate": new_loan.MaturityDate,
-            "status": "Active",
+            "originationDate": (
+                new_loan.OriginationDate.isoformat()
+                if new_loan.OriginationDate
+                else None
+            ),
+            "maturityDate": (
+                new_loan.MaturityDate.isoformat() if new_loan.MaturityDate else None
+            ),
+            "status": "Pending Approval",
         }
 
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@loanRouter.post("/approve/{loan_id}", status_code=status.HTTP_200_OK)
+def approve_loan(
+    loan_id: int,
+    db: Session = Depends(get_db),
+    current_user: str = Depends(get_current_user),
+):
+    try:
+        loan = db.query(Loan).filter(Loan.LoanID == loan_id).first()
+        if not loan:
+            raise HTTPException(status_code=404, detail="Loan not found")
+
+        loan.Status = "Active"
+        db.commit()
+        db.refresh(loan)
+
+        return {
+            "loan_id": loan.LoanID,
+            "status": loan.Status,
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@loanRouter.post("/reject/{loan_id}", status_code=status.HTTP_200_OK)
+def reject_loan(
+    loan_id: int,
+    db: Session = Depends(get_db),
+    current_user: str = Depends(get_current_user),
+):
+    try:
+        loan = db.query(Loan).filter(Loan.LoanID == loan_id).first()
+        if not loan:
+            raise HTTPException(status_code=404, detail="Loan not found")
+
+        db.delete(loan)
+        db.commit()
+
+        return {"message": f"Loan {loan_id} rejected and removed"}
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@loanRouter.post("/payments/{loan_id}", status_code=status.HTTP_201_CREATED)
+def record_loan_payment(
+    loan_id: int,
+    payload: LoanPaymentCreate,
+    db: Session = Depends(get_db),
+    current_user: str = Depends(get_current_user),
+):
+    try:
+        loan = db.query(Loan).filter(Loan.LoanID == loan_id).first()
+        if not loan:
+            raise HTTPException(status_code=404, detail="Loan not found")
+
+        payment = LoanPayments(
+            LoanID=loan_id,
+            PaymentDate=payload.paymentDate,
+            TotalAmountPaid=payload.totalAmountPaid,
+            PrincipalPortion=payload.principalPortion,
+            InterestPortion=payload.interestPortion,
+            LateFeeAssessed=payload.lateFeeAssessed,
+        )
+
+        new_balance = float(loan.CurrentBalance) - float(payload.principalPortion)
+        loan.CurrentBalance = max(new_balance, 0.0)
+        if loan.CurrentBalance == 0:
+            loan.Status = "Closed"
+
+        db.add(payment)
+        db.commit()
+        db.refresh(payment)
+
+        return {
+            "payment_id": payment.PaymentID,
+            "loan_id": payment.LoanID,
+            "current_balance": float(loan.CurrentBalance),
+            "status": loan.Status,
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@loanRouter.put("/status/{loan_id}", status_code=status.HTTP_200_OK)
+def update_loan_status(
+    loan_id: int,
+    payload: dict,
+    db: Session = Depends(get_db),
+    current_user: str = Depends(get_current_user),
+):
+    try:
+        new_status = payload.get("status")
+        if not new_status:
+            raise HTTPException(status_code=400, detail="Missing status")
+
+        loan = db.query(Loan).filter(Loan.LoanID == loan_id).first()
+        if not loan:
+            raise HTTPException(status_code=404, detail="Loan not found")
+
+        loan.Status = new_status
+        db.commit()
+        db.refresh(loan)
+
+        return {
+            "loan_id": loan.LoanID,
+            "status": loan.Status,
+        }
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
