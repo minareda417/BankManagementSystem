@@ -4,11 +4,9 @@ from typing import List, Optional, Literal
 from datetime import date
 from enum import Enum
 
-
 class Login(BaseModel):
     username: str
     password: str
-
 
 class LoginResponse(BaseModel):
     userId: int
@@ -16,16 +14,9 @@ class LoginResponse(BaseModel):
     email: EmailStr
     address: str
 
-
 class BranchCreate(BaseModel):
     name: str
     address: str
-
-
-class BranchUpdate(BaseModel):
-    name: Optional[str] = None
-    address: Optional[str] = None
-
 
 class CustomerCreate(BaseModel):
     name: str
@@ -35,21 +26,10 @@ class CustomerCreate(BaseModel):
     nationalId: str
     profession: str
 
-
-class CustomerUpdate(BaseModel):
-    name: Optional[str] = None
-    phoneNumber: Optional[str] = None
-    address: Optional[str] = None
-    birthday: Optional[date] = None
-    nationalId: Optional[str] = None
-    profession: Optional[str] = None
-
-
 class AccountTypeCreate(BaseModel):
     name: str
     interestRate: float
     minBalanceRequired: float
-
 
 class AccountCreate(BaseModel):
     customerId: int
@@ -57,21 +37,18 @@ class AccountCreate(BaseModel):
     typeId: int
     balance: float
 
-
 class TransactionCreate(BaseModel):
     senderId: int
     receiverId: int
     transactionTime: Optional[datetime] = None
     amount: float
-    status: Literal["accepted", "rejected", "pending"]
-
+    status: Literal['accepted', 'rejected', 'pending']
 
 class LoanTypeCreate(BaseModel):
     name: str
     interestRate: float
     isSecured: bool
-    durationInMonths: int
-
+    durationInMonths : int
 
 class LoanCreate(BaseModel):
     customerId: int
@@ -80,8 +57,7 @@ class LoanCreate(BaseModel):
     currentBalance: float
     originationDate: date
     maturityDate: date
-    status: Literal["Active", "Closed", "Defaulted", "In Collections"] = "Active"
-
+    status: Literal['Active', 'Closed', 'Defaulted', 'In Collections'] = 'Active'
 
 class LoanPaymentCreate(BaseModel):
     loan_id: int
