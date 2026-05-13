@@ -10,7 +10,7 @@ def test_get_customer_loans(client, db_session):
     loan_type = create_loan_type(db_session)
     create_loan(db_session, customer.customer_id, loan_type.loan_type_id)
 
-    resp = client.get(f"/loans/loans/{customer.customer_id}")
+    resp = client.get(f"/loans/{customer.customer_id}")
     assert resp.status_code == 200
     data = resp.json()
     assert len(data) == 1
@@ -24,6 +24,6 @@ def test_get_customer_loans_empty(client, db_session):
         national_id="66666666666666",
     )
 
-    resp = client.get(f"/loans/loans/{customer.customer_id}")
+    resp = client.get(f"/loans/{customer.customer_id}")
     assert resp.status_code == 200
     assert resp.json() == []

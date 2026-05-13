@@ -12,7 +12,7 @@ def test_account_crud_flow(client, db_session):
 
     payload = {
         "customerId": customer.customer_id,
-        "branch_Id": branch.branch_id,
+        "branchId": branch.branch_id,
         "typeId": account_type.type_id,
         "balance": 250.0,
     }
@@ -38,7 +38,7 @@ def test_add_account_missing_customer(client, db_session):
 
     payload = {
         "customerId": 9999,
-        "branch_Id": branch.branch_id,
+        "branchId": branch.branch_id,
         "typeId": account_type.type_id,
         "balance": 100.0,
     }
@@ -56,7 +56,7 @@ def test_add_account_missing_branch(client, db_session):
 
     payload = {
         "customerId": customer.customer_id,
-        "branch_Id": 9999,
+        "branchId": 9999,
         "typeId": account_type.type_id,
         "balance": 100.0,
     }
@@ -74,7 +74,7 @@ def test_add_account_missing_type(client, db_session):
 
     payload = {
         "customerId": customer.customer_id,
-        "branch_Id": branch.branch_id,
+        "branchId": branch.branch_id,
         "typeId": 9999,
         "balance": 100.0,
     }

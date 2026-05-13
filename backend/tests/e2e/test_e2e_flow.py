@@ -29,7 +29,7 @@ def test_e2e_customer_account_flow(client, db_session):
         "/accounts/addaccount",
         json={
             "customerId": customer_id,
-            "branch_Id": branch_id,
+            "branchId": branch_id,
             "typeId": account_type.type_id,
             "balance": 500.0,
         },
