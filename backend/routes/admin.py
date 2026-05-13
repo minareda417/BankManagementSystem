@@ -32,7 +32,7 @@ def login(payload: Login, db: Session = Depends(get_db)):
             return HTTPException(status_code=500, detail="Wrong credebtials")
 
         access_token = create_access_token(data={"sub": admin.username})
-        return {"access_token": access_token, "token_type": "bearer"}
+        return {"access_token": access_token}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

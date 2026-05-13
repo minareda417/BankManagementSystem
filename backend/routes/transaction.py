@@ -8,8 +8,42 @@ from ..schemas import TransactionCreate
 transactionRouter = APIRouter(tags=["Transaction"])
 
 
+@transactionRouter.get("/getalltransactions", status_code=status.HTTP_200_OK)
+def get_all_transactions(
+    db: Session = Depends(get_db), current_user: str = Depends(get_current_user)
+):
+    try:
+        all_transactions = db.query(Transactions).all()
+
+        if not all_transactions:
+            raise HTTPException(status_code=404, detail="transactions not found")
+
+        def _serialize(transactions):
+            return {
+                "account_id": getattr(transactions, "account_id", None),
+                "customer_id": getattr(transactions, "customer_id", None),
+                "branch_id": getattr(transactions, "branch_id", None),
+                "type_id": getattr(transactions, "type_id", None),
+                "balance": getattr(transactions, "balance", None),
+            }
+
+        return (
+            [_serialize(transaction) for transaction in all_transactions]
+            if all_transactions is not None
+            else {"message": "No transactions in the bank"}
+        )
+    except HTTPException as e:
+        raise e
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 @transactionRouter.post("/transfer", status_code=status.HTTP_201_CREATED)
-def create_transaction(payload: TransactionCreate, db: Session = Depends(get_db), current_user: str = Depends(get_current_user)):
+def create_transaction(
+    payload: TransactionCreate,
+    db: Session = Depends(get_db),
+    current_user: str = Depends(get_current_user),
+):
     try:
         sender_account = (
             db.query(Account)

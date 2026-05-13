@@ -6,7 +6,35 @@ from ..models import Customer, Branch, AccountType, Account
 from ..schemas import AccountCreate
 
 accountRouter = APIRouter(tags=["Account"])
+@accountRouter.get("/getallaccountsinfo", status_code=status.HTTP_200_OK)
+def get_account_info(
+    db: Session = Depends(get_db),
+    current_user: str = Depends(get_current_user),
+):
+    try:
+        all_accounts = db.query(Account).all()
 
+        if not all_accounts:
+            raise HTTPException(status_code=404, detail="Account not found")
+
+        def _serialize(account):
+            return {
+                "account_id": getattr(account, "account_id", None),
+                "customer_id": getattr(account, "customer_id", None),
+                "branch_id": getattr(account, "branch_id", None),
+                "type_id": getattr(account, "type_id", None),
+                "balance": getattr(account, "balance", None),
+            }
+
+        return (
+            [_serialize(account) for account in all_accounts]
+            if all_accounts is not None
+            else {"message": "No customers in the bank"}
+        )
+    except HTTPException as e:
+        raise e
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 @accountRouter.get("/getaccountinfo/{account_id}", status_code=status.HTTP_200_OK)
 def get_account_info(
