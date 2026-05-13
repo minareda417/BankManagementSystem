@@ -114,11 +114,11 @@ def create_account(
                 detail=f"Customer ID {payload.customerId} not found",
             )
 
-        branch = db.query(Branch).filter(Branch.branch_id == payload.branch_Id).first()
+        branch = db.query(Branch).filter(Branch.branch_id == payload.branchId).first()
         if not branch:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"Branch ID {payload.branch_Id} not found",
+                detail=f"Branch ID {payload.branchId} not found",
             )
 
         account_type = (
@@ -132,7 +132,7 @@ def create_account(
 
         new_account = Account(
             customer_id=payload.customerId,
-            branch_id=payload.branch_Id,
+            branch_id=payload.branchId,
             type_id=payload.typeId,
             balance=payload.balance,
         )
