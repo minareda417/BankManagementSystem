@@ -3,7 +3,6 @@ import axios from "axios";
 import { mockDatabase, saveMockDatabase } from "../mockDatabase";
 
 const API_BASE = "http://localhost:8000";
-const USE_MOCK_DATA = false; // Add your mock condition here
 
 export const useApiService = () => {
 	const { token } = useAuth();
@@ -98,11 +97,6 @@ export const useApiService = () => {
 	}
 
 	async function getLoansByCustomer(customerId) {
-		if (USE_MOCK_DATA) {
-			const loans = mockDatabase.loans.filter((l) => l.CustomerID === customerId);
-			return { data: loans };
-		}
-		return axios.get(`${API_BASE}/loans?customer_id=${customerId}`, getAuthHeaders());
 	}
 
 	async function getAllLoanTypes() {
@@ -296,13 +290,87 @@ export const useApiService = () => {
 		return data;
 	}
 
-	async function approveLoan(loanId) {}
+	async function approveLoan(loanId) {
+		const response = await fetch(`${API_BASE}/loans/approve/${loanId}`, {
+			method: "POST",
+			headers: {
+				"content-type": "application/json",
+				authorization: `Bearer ${token}`,
+			},
+		});
 
-	async function rejectLoan(loanId, reason = "") {}
+		if (!response.ok) {
+			console.log("Invalid response");
+			return;
+		}
 
-	async function recordLoanPayment(loanId, paymentData) {}
+		const data = await response.json();
+		return data;
+	}
 
-	async function updateLoanStatus(loanId, newStatus) {}
+	async function rejectLoan(loanId, reason = "") {
+		const response = await fetch(`${API_BASE}/loans/reject/${loanId}`, {
+			method: "POST",
+			headers: {
+				"content-type": "application/json",
+				authorization: `Bearer ${token}`,
+			},
+			body: JSON.stringify({ reason }),
+		});
+
+		if (!response.ok) {
+			console.log("Invalid response");
+			return;
+		}
+
+		const data = await response.json();
+		return data;
+	}
+
+	async function recordLoanPayment(loanId, paymentData) {
+		const response = await fetch(`${API_BASE}/loans/payments/${loanId}`, {
+			method: "POST",
+			headers: {
+				"content-type": "application/json",
+				authorization: `Bearer ${token}`,
+			},
+			body: JSON.stringify({
+				loan_id: loanId,
+				paymentDate: paymentData.paymentDate,
+				totalAmountPaid: paymentData.totalAmountPaid,
+				principalPortion: paymentData.principalPortion,
+				interestPortion: paymentData.interestPortion,
+				lateFeeAssessed: paymentData.lateFeeAssessed,
+			}),
+		});
+
+		if (!response.ok) {
+			console.log("Invalid response");
+			return;
+		}
+
+		const data = await response.json();
+		return data;
+	}
+
+	async function updateLoanStatus(loanId, newStatus) {
+		const response = await fetch(`${API_BASE}/loans/status/${loanId}`, {
+			method: "PUT",
+			headers: {
+				"content-type": "application/json",
+				authorization: `Bearer ${token}`,
+			},
+			body: JSON.stringify({ status: newStatus }),
+		});
+
+		if (!response.ok) {
+			console.log("Invalid response");
+			return;
+		}
+
+		const data = await response.json();
+		return data;
+	}
 
 	// Return the methods to be consumed by the components
 	return {
