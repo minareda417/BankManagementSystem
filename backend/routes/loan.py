@@ -76,3 +76,38 @@ def get_customer_loans(
         return [_serialize(l) for l in loans]
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+@loanRouter.post("/addnewloan", status_code=status.HTTP_200_OK)
+def add_new_loan(
+    payload: LoanCreate,
+    db: Session = Depends(get_db),
+    current_user: str = Depends(get_current_user),
+):
+    try:
+        new_loan = Loan(
+            CustomerID=payload.customerId,
+            LoanTypeID=payload.loanTypeId,
+            PrincipalAmount=payload.principalPayment,
+            CurrentBalance=payload.currentBalance,
+            OriginationDate=payload.originationDate,
+            MaturityDate=payload.maturityDate,
+            Status="Active",
+        )
+
+        db.add(new_loan)
+        db.commit()
+        db.refresh(new_loan)
+
+        return {
+            "customerId": new_loan.CustomerID,
+            "loanTypeId": new_loan.LoanTypeID,
+            "principalPayment": new_loan.PrincipalAmount,
+            "currentBalance": new_loan.CurrentBalance,
+            "originationDate": new_loan.OriginationDate,
+            "maturityDate": new_loan.MaturityDate,
+            "status": "Active",
+        }
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
