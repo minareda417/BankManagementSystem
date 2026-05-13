@@ -25,29 +25,9 @@ export const useApiService = () => {
 		return data;
 	}
 
-	async function getCustomerById(id) {
-		if (USE_MOCK_DATA) {
-			const customer = mockDatabase.customers.find((c) => c.customer_id === id);
-			return { data: customer };
-		}
-		return axios.get(`${API_BASE}/customers/${id}`, getAuthHeaders());
-	}
+	async function getCustomerById(id) {}
 
-	async function searchCustomers(query, searchBy = "national_id") {
-		if (USE_MOCK_DATA) {
-			const results = mockDatabase.customers.filter((c) => {
-				if (searchBy === "national_id") return c.national_id?.includes(query);
-				if (searchBy === "phone_number") return c.phone_number?.includes(query);
-				if (searchBy === "name") return c.name?.toLowerCase().includes(query.toLowerCase());
-				return false;
-			});
-			return { data: results };
-		}
-		return axios.get(
-			`${API_BASE}/customers/search?q=${query}&by=${searchBy}`,
-			getAuthHeaders(),
-		);
-	}
+	async function searchCustomers(query, searchBy = "national_id") {}
 
 	async function getAllBranches() {
 		const response = await fetch(`${API_BASE}/branches/getallbranchesinfo`, getAuthHeaders());
@@ -73,13 +53,7 @@ export const useApiService = () => {
 		return data;
 	}
 
-	async function getAccountsByCustomer(customerId) {
-		if (USE_MOCK_DATA) {
-			const accounts = mockDatabase.accounts.filter((a) => a.customer_id === customerId);
-			return { data: accounts };
-		}
-		return axios.get(`${API_BASE}/accounts?customer_id=${customerId}`, getAuthHeaders());
-	}
+	async function getAccountsByCustomer(customerId) {}
 
 	async function getAllAccountTypes() {
 		const response = await fetch(
@@ -131,19 +105,34 @@ export const useApiService = () => {
 		return axios.get(`${API_BASE}/loans?customer_id=${customerId}`, getAuthHeaders());
 	}
 
-	async function getLoanTypes() {
-		if (USE_MOCK_DATA) {
-			return { data: mockDatabase.loanTypes };
+	async function getAllLoanTypes() {
+		const response = await fetch(
+			`${API_BASE}/loan-types/getallloantypesinfo`,
+			getAuthHeaders(),
+		);
+
+		if (!response.ok) {
+			console.log("Invalid response");
+			return;
 		}
-		return axios.get(`${API_BASE}/loan-types`, getAuthHeaders());
+
+		const data = await response.json();
+		return data;
 	}
 
 	async function getLoanPayments(loanId) {
-		if (USE_MOCK_DATA) {
-			const payments = mockDatabase.loanPayments.filter((p) => p.LoanID === loanId);
-			return { data: payments };
+		const response = await fetch(
+			`${API_BASE}/loan-payments/getloanpayments/${loanId}`,
+			getAuthHeaders(),
+		);
+
+		if (!response.ok) {
+			console.log("Invalid response");
+			return;
 		}
-		return axios.get(`${API_BASE}/loans/${loanId}/payments`, getAuthHeaders());
+
+		const data = await response.json();
+		return data;
 	}
 
 	async function createCustomer(customerData) {
@@ -250,8 +239,8 @@ export const useApiService = () => {
 			body: JSON.stringify({
 				senderId: senderAccountId,
 				receiverId: receiverAccountId,
-                amount:amount,
-                status: "pending"
+				amount: amount,
+				status: "pending",
 			}),
 		});
 
@@ -265,10 +254,6 @@ export const useApiService = () => {
 	}
 
 	async function approveTransaction(transactionId) {
-		if (USE_MOCK_DATA) {
-			// mock implementation...
-			return { data: {} };
-		}
 		return axios.post(
 			`${API_BASE}/transactions/${transactionId}/approve`,
 			{},
@@ -277,10 +262,6 @@ export const useApiService = () => {
 	}
 
 	async function rejectTransaction(transactionId, reason = "") {
-		if (USE_MOCK_DATA) {
-			// mock implementation...
-			return { data: {} };
-		}
 		return axios.post(
 			`${API_BASE}/transactions/${transactionId}/reject`,
 			{ reason },
@@ -289,48 +270,39 @@ export const useApiService = () => {
 	}
 
 	async function createLoan(loanData) {
-		if (USE_MOCK_DATA) {
-			// mock implementation...
-			return { data: {} };
+		const response = await fetch(`${API_BASE}/loans/addnewloan`, {
+			method: "POST",
+			headers: {
+				"content-type": "application/json",
+				authorization: `Bearer ${token}`,
+			},
+			body: JSON.stringify({
+				customerId: loanData.CustomerID,
+				loanTypeId: loanData.LoanTypeID,
+				principalPayment: loanData.principal_amount,
+				currentBalance: loanData.current_balance,
+				originationDate: loanData.OriginationDate,
+				maturityDate: loanData.MaturityDate,
+				status: "Active",
+			}),
+		});
+
+		if (!response.ok) {
+			console.log("Invalid response");
+			return;
 		}
-		return axios.post(`${API_BASE}/loans`, loanData, getAuthHeaders());
+
+		const data = await response.json();
+		return data;
 	}
 
-	async function approveLoan(loanId) {
-		if (USE_MOCK_DATA) {
-			// mock implementation...
-			return { data: {} };
-		}
-		return axios.post(`${API_BASE}/loans/${loanId}/approve`, {}, getAuthHeaders());
-	}
+	async function approveLoan(loanId) {}
 
-	async function rejectLoan(loanId, reason = "") {
-		if (USE_MOCK_DATA) {
-			// mock implementation...
-			return { data: {} };
-		}
-		return axios.post(`${API_BASE}/loans/${loanId}/reject`, { reason }, getAuthHeaders());
-	}
+	async function rejectLoan(loanId, reason = "") {}
 
-	async function recordLoanPayment(loanId, paymentData) {
-		if (USE_MOCK_DATA) {
-			// mock implementation...
-			return { data: {} };
-		}
-		return axios.post(`${API_BASE}/loans/${loanId}/payments`, paymentData, getAuthHeaders());
-	}
+	async function recordLoanPayment(loanId, paymentData) {}
 
-	async function updateLoanStatus(loanId, newStatus) {
-		if (USE_MOCK_DATA) {
-			// mock implementation...
-			return { data: {} };
-		}
-		return axios.put(
-			`${API_BASE}/loans/${loanId}/status`,
-			{ status: newStatus },
-			getAuthHeaders(),
-		);
-	}
+	async function updateLoanStatus(loanId, newStatus) {}
 
 	// Return the methods to be consumed by the components
 	return {
@@ -344,7 +316,7 @@ export const useApiService = () => {
 		getAllTransactions,
 		getAllLoans,
 		getLoansByCustomer,
-		getLoanTypes,
+		getAllLoanTypes,
 		getLoanPayments,
 		createCustomer,
 		updateCustomer,
