@@ -29,10 +29,10 @@ def login(payload: Login, db: Session = Depends(get_db)):
         verified = verify_password(payload.password, admin.password)
 
         if not verified:
-            return HTTPException(status_code=500, detail="Wrong credebtials")
+            return HTTPException(status_code=500, detail="Wrong credentials")
 
         access_token = create_access_token(data={"sub": admin.username})
-        return {"access_token": access_token, "token_type": "bearer"}
+        return {"access_token": access_token}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -40,7 +40,7 @@ def login(payload: Login, db: Session = Depends(get_db)):
 # JWT Configuration
 SECRET_KEY = "COyEL19uPDcfSaU7IWOrUTFtDV91zQcF"
 ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 60
+ACCESS_TOKEN_EXPIRE_MINUTES = 120
 
 # This tells FastAPI that the token comes from an "Authorization: Bearer <token>" header
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="login")

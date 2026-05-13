@@ -66,7 +66,7 @@ CREATE TABLE Loan (
     Status VARCHAR(20) DEFAULT 'Active', 
     FOREIGN KEY (CustomerID) REFERENCES Customer(customer_id) ON DELETE CASCADE,
     FOREIGN KEY (LoanTypeID) REFERENCES LoanType(loan_type_id),
-    CONSTRAINT chk_loan_status CHECK (Status IN ('Active', 'Closed', 'Defaulted', 'In Collections'))
+    CONSTRAINT chk_loan_status CHECK (Status IN ('Pending Approval', 'Active', 'Closed', 'Defaulted', 'In Collections'))
 );
 
 CREATE TABLE LoanPayments (

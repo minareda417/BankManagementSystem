@@ -16,4 +16,3 @@ def test_admin_login_success(client, db_session):
     assert resp.status_code == 200
     body = resp.json()
     assert "access_token" in body
-    assert body["token_type"] == "bearer"

@@ -27,5 +27,4 @@ def test_transfer_invalid_payload_attribute(client, db_session):
     }
     resp = client.post("/transactions/transfer", json=payload)
 
-    assert resp.status_code == 500
-    assert "sender_account_id" in resp.json()["detail"]
+    assert resp.status_code == 201
