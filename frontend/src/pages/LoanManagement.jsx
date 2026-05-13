@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import apiService from '../services/apiService';
+import {useApiService} from '../services/apiService';
 
 function LoanManagement() {
+  const apiService = useApiService();
   const [loans, setLoans] = useState([]);
   const [loanPayments, setLoanPayments] = useState({});
   const [customers, setCustomers] = useState([]);

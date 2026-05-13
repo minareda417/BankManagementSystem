@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import apiService from '../services/apiService';
+import {useApiService} from '../services/apiService';
 
 function AccountManagement() {
+  const apiService = useApiService();
   const [accounts, setAccounts] = useState([]);
   const [customers, setCustomers] = useState([]);
   const [branches, setBranches] = useState([]);

@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import apiService from '../services/apiService';
+import {useApiService} from '../services/apiService';
 
 function TransactionManagement() {
+  const apiService = useApiService();
   const [transactions, setTransactions] = useState([]);
   const [accounts, setAccounts] = useState([]);
   const [loading, setLoading] = useState(true);
