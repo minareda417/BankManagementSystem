@@ -29,7 +29,7 @@ def login(payload: Login, db: Session = Depends(get_db)):
         verified = verify_password(payload.password, admin.password)
 
         if not verified:
-            return HTTPException(status_code=500, detail="Wrong credebtials")
+            return HTTPException(status_code=500, detail="Wrong credentials")
 
         access_token = create_access_token(data={"sub": admin.username})
         return {"access_token": access_token}
