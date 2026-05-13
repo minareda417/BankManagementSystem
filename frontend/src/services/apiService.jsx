@@ -49,11 +49,16 @@ export const useApiService = () => {
 		);
 	}
 
-	async function getBranches() {
-		if (USE_MOCK_DATA) {
-			return { data: mockDatabase.branches };
+	async function getAllBranches() {
+		const response = await fetch(`${API_BASE}/branches/getallbranchesinfo`, getAuthHeaders());
+
+		if (!response.ok) {
+			console.log("Invalid response");
+			return;
 		}
-		return axios.get(`${API_BASE}/branches`, getAuthHeaders());
+
+		const data = await response.json();
+		return data;
 	}
 
 	async function getAllAccounts() {
@@ -76,11 +81,19 @@ export const useApiService = () => {
 		return axios.get(`${API_BASE}/accounts?customer_id=${customerId}`, getAuthHeaders());
 	}
 
-	async function getAccountTypes() {
-		if (USE_MOCK_DATA) {
-			return { data: mockDatabase.accountTypes };
+	async function getAllAccountTypes() {
+		const response = await fetch(
+			`${API_BASE}/account-types/getallaccounttypesinfo`,
+			getAuthHeaders(),
+		);
+
+		if (!response.ok) {
+			console.log("Invalid response");
+			return;
 		}
-		return axios.get(`${API_BASE}/account-types`, getAuthHeaders());
+
+		const data = await response.json();
+		return data;
 	}
 
 	async function getAllTransactions() {
@@ -156,7 +169,7 @@ export const useApiService = () => {
 		}
 
 		const data = await response.json();
-        console.log(data)
+		console.log(data);
 		return data;
 	}
 
@@ -183,7 +196,7 @@ export const useApiService = () => {
 		}
 
 		const data = await response.json();
-        console.log(data)
+		console.log(data);
 		return data;
 	}
 
@@ -202,21 +215,33 @@ export const useApiService = () => {
 		}
 
 		const data = await response.json();
-        console.log(data)
+		console.log(data);
 		return data;
 	}
 
 	async function createAccount(accountData) {
-		if (USE_MOCK_DATA) {
-			const newAccount = {
-				...accountData,
-				account_id: Math.max(...mockDatabase.accounts.map((a) => a.account_id)) + 1,
-			};
-			mockDatabase.accounts.push(newAccount);
-			saveMockDatabase();
-			return { data: newAccount };
+		const response = await fetch(`${API_BASE}/accounts/addaccount`, {
+			method: "POST",
+			headers: {
+				"content-type": "application/json",
+				authorization: `Bearer ${token}`,
+			},
+			body: JSON.stringify({
+				customerId: accountData.customer_id,
+				branchId: accountData.branch_id,
+				typeId: accountData.type_id,
+				balance: accountData.balance,
+			}),
+		});
+
+		if (!response.ok) {
+			console.log("Invalid response");
+			return;
 		}
-		return axios.post(`${API_BASE}/accounts`, accountData, getAuthHeaders());
+
+		const data = await response.json();
+		console.log(data);
+		return data;
 	}
 
 	async function transferFunds(senderAccountId, receiverAccountId, amount) {
@@ -308,10 +333,10 @@ export const useApiService = () => {
 		getCustomers,
 		getCustomerById,
 		searchCustomers,
-		getBranches,
+		getAllBranches,
 		getAllAccounts,
 		getAccountsByCustomer,
-		getAccountTypes,
+		getAllAccountTypes,
 		getAllTransactions,
 		getAllLoans,
 		getLoansByCustomer,

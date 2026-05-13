@@ -23,15 +23,15 @@ function AccountManagement() {
   const loadData = async () => {
     try {
       const [accountsRes, customersRes, branchesRes, typesRes] = await Promise.all([
-        apiService.getAccounts(),
+        apiService.getAllAccounts(),
         apiService.getCustomers(),
-        apiService.getBranches(),
-        apiService.getAccountTypes()
+        apiService.getAllBranches(),
+        apiService.getAllAccountTypes()
       ]);
-      setAccounts(accountsRes.data);
-      setCustomers(customersRes.data);
-      setBranches(branchesRes.data);
-      setAccountTypes(typesRes.data);
+      setAccounts(accountsRes);
+      setCustomers(customersRes);
+      setBranches(branchesRes);
+      setAccountTypes(typesRes);
     } catch (error) {
       console.error('Error loading data:', error);
     } finally {
@@ -87,7 +87,7 @@ function AccountManagement() {
 
   const getBranchName = (branchId) => {
     const branch = branches.find(b => b.branch_id === branchId);
-    return branch ? branch.name : 'Unknown';
+    return branch ? branch.name : 'Unknownnn';
   };
 
   const getAccountTypeName = (typeId) => {
