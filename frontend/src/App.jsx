@@ -123,8 +123,7 @@ function App() {
 
 				<footer className="footer">
 					<p>
-						&copy; 2026 Bank Management System - Admin Panel. All rights reserved. |
-						Session: 30 min timeout
+						&copy; 2026 Bank Management System - Admin Panel. All rights reserved.
 					</p>
 				</footer>
 			</div>
