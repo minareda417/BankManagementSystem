@@ -1,4 +1,0 @@
-pytest
-httpx
-passlib
-python-jose

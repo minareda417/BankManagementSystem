@@ -35,9 +35,9 @@ INSERT INTO LoanType (name, interest_rate, is_secured, duration_in_months) VALUE
 INSERT INTO LoanType (name, interest_rate, is_secured, duration_in_months) VALUES ('60-Month Auto Loan', 0.0825, True, 60);
 INSERT INTO LoanType (name, interest_rate, is_secured, duration_in_months) VALUES ('Unsecured Personal Loan', 0.125, False, 36);
 
-INSERT INTO Admin (name, username, password, email, address, phone_number) VALUES ('Timothy Jackson', 'linda26', '$1$G7mZb/nm$QIzabcmQdEt.0hm4ss0RF1', 'zward@lee-stone.com', '070 Richardson Avenue Apt. 459, Ryanland, ID 40947', '01144383058');
-INSERT INTO Admin (name, username, password, email, address, phone_number) VALUES ('Rebecca Kim', 'jenny70', '$1$Iw/issHL$LBu0wgtvxS0HYucwRHDOx/', 'johnsanchez@rasmussen.com', '9664 Edward Field Apt. 866, Lake Angelica, PA 61525', '01998004076');
-INSERT INTO Admin (name, username, password, email, address, phone_number) VALUES ('Michael Webb', 'mwalsh', '$1$MY1n4IB1$cCIPoc3hJfLVso8MDwoX5/', 'traceyflores@hernandez-bowman.com', '873 Johnston Key, Johnport, AL 65773', '01934342648');
+INSERT INTO Admin (name, username, password, email, address, phone_number) VALUES ('Timothy Jackson', 'linda26', 'hashed_password_123', 'zward@lee-stone.com', '070 Richardson Avenue Apt. 459, Ryanland, ID 40947', '01144383058');
+INSERT INTO Admin (name, username, password, email, address, phone_number) VALUES ('Rebecca Kim', 'jenny70', 'hashed_password_123', 'johnsanchez@rasmussen.com', '9664 Edward Field Apt. 866, Lake Angelica, PA 61525', '01998004076');
+INSERT INTO Admin (name, username, password, email, address, phone_number) VALUES ('Michael Webb', 'mwalsh', 'hashed_password_123', 'traceyflores@hernandez-bowman.com', '873 Johnston Key, Johnport, AL 65773', '01934342648');
 
 -- ==========================================
 -- 2. CORE ENTITIES (Customers, Accounts)
