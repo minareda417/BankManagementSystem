@@ -8,14 +8,14 @@ from ..schemas import AccountCreate
 accountRouter = APIRouter(tags=["Account"])
 
 
-@accountRouter.get("/info/{id}", status_code=status.HTTP_200_OK)
+@accountRouter.get("/getaccountinfo/{account_id}", status_code=status.HTTP_200_OK)
 def get_account_info(
-    id: int,
+    account_id: int,
     db: Session = Depends(get_db),
     current_user: str = Depends(get_current_user),
 ):
     try:
-        account = db.query(Account).filter(Account.account_id == id).first()
+        account = db.query(Account).filter(Account.account_id == account_id).first()
 
         if not account:
             raise HTTPException(status_code=404, detail="Account not found")
@@ -33,7 +33,42 @@ def get_account_info(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@accountRouter.post("/add", status_code=status.HTTP_201_CREATED)
+@accountRouter.get(
+    "/getcustomeraccountsinfo/{customer_id}", status_code=status.HTTP_200_OK
+)
+def get_customer_accounts_info(
+    customer_id: int,
+    db: Session = Depends(get_db),
+    current_user: str = Depends(get_current_user),
+):
+    try:
+        customer_accounts = (
+            db.query(Account).filter(Account.customer_id == customer_id).all()
+        )
+        if not customer_accounts:
+            raise HTTPException(
+                status_code=404, detail="Accounts not found for this customer"
+            )
+
+        def _serialize(account):
+            return {
+                "account_id": getattr(account, "account_id", None),
+                "customer_id": getattr(account, "customer_id", None),
+                "branch_id": getattr(account, "branch_id", None),
+                "type_id": getattr(account, "type_id", None),
+                "balance": getattr(account, "balance", None),
+            }
+
+        return (
+            [_serialize(account) for account in customer_accounts]
+            if customer_accounts is not None
+            else {"message": "No customers in the bank"}
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@accountRouter.post("/addaccount", status_code=status.HTTP_201_CREATED)
 def create_account(
     payload: AccountCreate,
     db: Session = Depends(get_db),
@@ -93,22 +128,24 @@ def create_account(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@accountRouter.delete("/{id}", status_code=status.HTTP_200_OK)
+@accountRouter.delete("/deleteaccount/{account_id}", status_code=status.HTTP_200_OK)
 def delete_account(
-    id: int,
+    account_id: int,
     db: Session = Depends(get_db),
     current_user: str = Depends(get_current_user),
 ):
     try:
-        account = db.query(Account).filter(Account.account_id == id).first()
+        account = db.query(Account).filter(Account.account_id == account_id).first()
 
         if not account:
-            raise HTTPException(status_code=404, detail="Account {id} not found")
+            raise HTTPException(
+                status_code=404, detail="Account {account_id} not found"
+            )
 
         db.delete(account)
-        db.commit
+        db.commit()
 
-        return {"message": f"Account {id} Deleted Successfully."}
+        return {"message": f"Account {account_id} Deleted Successfully."}
 
     except HTTPException as e:
         raise e
