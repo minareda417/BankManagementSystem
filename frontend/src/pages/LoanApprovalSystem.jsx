@@ -177,7 +177,9 @@ function LoanApprovalSystem() {
 			};
 
 			const result = await apiService.createLoan(loanData);
-			setSuccessMessage(`Loan #${result.data.LoanID} created with status: Pending Approval`);
+			setSuccessMessage(
+				`Loan #${result.loan_id} created with status: Pending Approval`,
+			);
 			resetLoanForm();
 			await loadData();
 		} catch (error) {
@@ -280,7 +282,9 @@ function LoanApprovalSystem() {
 		setExpandedLoanId(expandedLoanId === loanId ? null : loanId);
 	};
 
-	const filteredLoans = loans.filter((l) => statusFilter === "all" || l.Status === statusFilter);
+	const filteredLoans = loans.filter(
+		(l) => statusFilter === "all" || l.status === statusFilter,
+	);
 
 	const getStatusColor = (status) => {
 		switch (status) {
@@ -309,13 +313,13 @@ function LoanApprovalSystem() {
 
 	const stats = {
 		total: loans.length,
-		active: loans.filter((l) => l.Status === "Active").length,
-		closed: loans.filter((l) => l.Status === "Closed").length,
-		defaulted: loans.filter((l) => l.Status === "Defaulted").length,
-		collections: loans.filter((l) => l.Status === "In Collections").length,
-		pendingApproval: loans.filter((l) => l.Status === "Pending Approval").length,
+		active: loans.filter((l) => l.status === "Active").length,
+		closed: loans.filter((l) => l.status === "Closed").length,
+		defaulted: loans.filter((l) => l.status === "Defaulted").length,
+		collections: loans.filter((l) => l.status === "In Collections").length,
+		pendingApproval: loans.filter((l) => l.status === "Pending Approval").length,
 		totalOutstanding: loans
-			.filter((l) => l.Status === "Active")
+			.filter((l) => l.status === "Active")
 			.reduce((sum, l) => sum + parseFloat(l.current_balance), 0),
 	};
 
@@ -643,7 +647,7 @@ function LoanApprovalSystem() {
 				) : (
 					<div>
 						{filteredLoans.map((loan) => {
-							const colors = getStatusColor(loan.Status);
+							const colors = getStatusColor(loan.status);
 							return (
 								<div
 									key={loan.loan_id}
@@ -684,7 +688,7 @@ function LoanApprovalSystem() {
 												fontWeight: "bold",
 											}}
 										>
-											{loan.Status}
+											{loan.status}
 										</span>
 										<span style={{ float: "right" }}>
 											{expandedLoanId === loan.loan_id ? "▼" : "▶"}
@@ -765,7 +769,7 @@ function LoanApprovalSystem() {
 														<td>
 															<strong>Origination Date:</strong>
 														</td>
-														<td>{loan.OriginationDate}</td>
+														<td>{loan.origination_date}</td>
 														<td
 															style={{
 																textAlign: "right",
@@ -779,7 +783,7 @@ function LoanApprovalSystem() {
 														<td>
 															<strong>Maturity Date:</strong>
 														</td>
-														<td>{loan.MaturityDate || "N/A"}</td>
+														<td>{loan.maturity_date || "N/A"}</td>
 														<td
 															style={{
 																textAlign: "right",
@@ -792,7 +796,7 @@ function LoanApprovalSystem() {
 												</tbody>
 											</table>
 
-											{loan.Status === "Pending Approval" && (
+											{loan.status === "Pending Approval" && (
 												<div
 													style={{
 														backgroundColor: "#fff3cd",
@@ -824,7 +828,7 @@ function LoanApprovalSystem() {
 												</div>
 											)}
 
-											{loan.Status === "Active" && (
+											{loan.status === "Active" && (
 												<div
 													style={{
 														backgroundColor: "#e7f3ff",
@@ -957,7 +961,7 @@ function LoanApprovalSystem() {
 												</p>
 											)}
 
-											{loan.Status === "Active" && (
+											{loan.status === "Active" && (
 												<div
 													style={{
 														backgroundColor: "#f0f0f0",
