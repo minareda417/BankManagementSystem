@@ -40,7 +40,7 @@ def login(payload: Login, db: Session = Depends(get_db)):
 # JWT Configuration
 SECRET_KEY = "COyEL19uPDcfSaU7IWOrUTFtDV91zQcF"
 ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 30
+ACCESS_TOKEN_EXPIRE_MINUTES = 60
 
 # This tells FastAPI that the token comes from an "Authorization: Bearer <token>" header
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="login")
