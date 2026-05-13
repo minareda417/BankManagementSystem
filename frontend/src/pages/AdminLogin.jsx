@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { useAuth } from "../context/Auth/AuthContext";
 import { useApiService } from "../services/apiService";
-// import apiService from "../services/apiService";
 
 const API_BASE = "http://localhost:8000";
 
