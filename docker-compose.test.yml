@@ -1,0 +1,13 @@
+version: "3.9"
+services:
+  mariadb-test:
+    image: mariadb:10.11
+    environment:
+      MARIADB_ROOT_PASSWORD: rootpassword
+      MARIADB_DATABASE: bank_test
+      MARIADB_USER: user
+      MARIADB_PASSWORD: 123
+    ports:
+      - "3307:3306"
+    volumes:
+      - ./db/init_test.sql:/docker-entrypoint-initdb.d/0-init.sql:ro

@@ -4,3 +4,4 @@ faker
 mariadb
 pydantic
 sqlalchemy
+'pydantic[email]'

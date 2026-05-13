@@ -1,3 +1,4 @@
+from backend.middleware.validateJWT import get_current_user
 from fastapi import APIRouter, Depends, status, HTTPException
 from sqlalchemy.orm import Session
 from ..models import Loan
@@ -7,7 +8,7 @@ from ..db import get_db
 loanRouter = APIRouter(prefix='/loans', tags=['Loan'])
 
 @loanRouter.get('/{id}', status_code=status.HTTP_200_OK)
-def get_customer_loans(id: int, db: Session = Depends(get_db)):
+def get_customer_loans(id: int, db: Session = Depends(get_db), current_user: str = Depends(get_current_user)):
     try:
         loans = db.query(Loan).filter(Loan.CustomerID == id).all()
         def _serialize(loan: Loan) -> dict:
