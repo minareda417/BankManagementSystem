@@ -169,7 +169,6 @@ export const useApiService = () => {
 		}
 
 		const data = await response.json();
-		console.log(data);
 		return data;
 	}
 
@@ -196,7 +195,6 @@ export const useApiService = () => {
 		}
 
 		const data = await response.json();
-		console.log(data);
 		return data;
 	}
 
@@ -215,7 +213,6 @@ export const useApiService = () => {
 		}
 
 		const data = await response.json();
-		console.log(data);
 		return data;
 	}
 
@@ -240,24 +237,31 @@ export const useApiService = () => {
 		}
 
 		const data = await response.json();
-		console.log(data);
 		return data;
 	}
 
 	async function transferFunds(senderAccountId, receiverAccountId, amount) {
-		if (USE_MOCK_DATA) {
-			// mock implementation...
-			return { data: {} };
-		}
-		return axios.post(
-			`${API_BASE}/transactions/transfer`,
-			{
-				sender_id: senderAccountId,
-				receiver_id: receiverAccountId,
-				amount: amount,
+		const response = await fetch(`${API_BASE}/transactions/transfer`, {
+			method: "POST",
+			headers: {
+				"content-type": "application/json",
+				authorization: `Bearer ${token}`,
 			},
-			getAuthHeaders(),
-		);
+			body: JSON.stringify({
+				senderId: senderAccountId,
+				receiverId: receiverAccountId,
+                amount:amount,
+                status: "pending"
+			}),
+		});
+
+		if (!response.ok) {
+			console.log("Invalid response");
+			return;
+		}
+
+		const data = await response.json();
+		return data;
 	}
 
 	async function approveTransaction(transactionId) {

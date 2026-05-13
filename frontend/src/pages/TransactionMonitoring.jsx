@@ -23,11 +23,11 @@ function TransactionMonitoring() {
   const loadData = async () => {
     try {
       const [transRes, accRes] = await Promise.all([
-        apiService.getTransactions(),
-        apiService.getAccounts()
+        apiService.getAllTransactions(),
+        apiService.getAllAccounts()
       ]);
-      setTransactions(transRes.data);
-      setAccounts(accRes.data);
+      setTransactions(transRes);
+      setAccounts(accRes);
     } catch (error) {
       console.error('Error loading data:', error);
     } finally {
@@ -348,7 +348,7 @@ function TransactionMonitoring() {
                         color: statusColors.color,
                         fontWeight: 'bold'
                       }}>
-                        {transaction.status.toUpperCase()}
+                        {transaction.status}
                       </span>
                       {transaction.rejection_reason && (
                         <div style={{ fontSize: '0.85rem', color: '#721c24', marginTop: '0.3rem' }}>
