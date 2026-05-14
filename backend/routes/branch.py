@@ -1,6 +1,11 @@
-from fastapi import APIRouter
+from backend.middleware.validateJWT import get_current_user
+from backend.models import Branch
+from backend.schemas import BranchCreate, BranchUpdate
+from fastapi import APIRouter, Depends, HTTPException, status  # type: ignore
+from sqlalchemy.orm import Session  # type: ignore
+from ..db import get_db
 
-branchRouter = APIRouter(prefix='/branch', tags=['Branch'])
+branchRouter = APIRouter(tags=["Branch"])
 
 
 @branchRouter.get("/getallbranchesinfo", status_code=status.HTTP_200_OK)
