@@ -18,10 +18,10 @@ function LoanApprovalSystem() {
 	const [selectedCustomer, setSelectedCustomer] = useState(null);
 	const [expandedPaymentForm, setExpandedPaymentForm] = useState(null);
 	const [loanForm, setLoanForm] = useState({
-		CustomerID: "",
-		LoanTypeID: "",
-		PrincipalAmount: "",
-		OriginationDate: new Date().toISOString().split("T")[0],
+		customerId: "",
+		loanTypeId: "",
+		principalAmount: "",
+		originationDate: new Date().toISOString().split("T")[0],
 	});
 	const [paymentForm, setPaymentForm] = useState({
 		totalAmountPaid: "",
@@ -55,10 +55,10 @@ function LoanApprovalSystem() {
 			const paymentsMap = {};
 			for (const loan of loansRes) {
 				try {
-					const paymentsRes = await apiService.getLoanPayments(loan.loan_id);
-					paymentsMap[loan.loan_id] = paymentsRes;
+					const paymentsRes = await apiService.getLoanPayments(loan.loanId);
+					paymentsMap[loan.loanId] = paymentsRes;
 				} catch (error) {
-					paymentsMap[loan.loan_id] = [];
+					paymentsMap[loan.loanId] = [];
 				}
 			}
 			setLoanPayments(paymentsMap);
@@ -85,8 +85,8 @@ function LoanApprovalSystem() {
 
 			// Filter the local customers array instead of making an API call
 			const results = customers.filter((customer) => {
-				const fieldValue = customer["national_id"]
-					? String(customer["national_id"]).toLowerCase()
+				const fieldValue = customer["nationalId"]
+					? String(customer["nationalId"]).toLowerCase()
 					: "";
 				return fieldValue.includes(query);
 			});
@@ -96,7 +96,7 @@ function LoanApprovalSystem() {
 			} else {
 				setErrorMessage("No customers found. You can create a new customer record.");
 			}
-			// const response = await apiService.searchCustomers(searchQuery, 'national_id');
+			// const response = await apiService.searchCustomers(searchQuery, "nationalId");
 			// if (response.data && response.data.length > 0) {
 			//   setSearchResults(response.data);
 			// } else {
@@ -111,19 +111,19 @@ function LoanApprovalSystem() {
 		setSelectedCustomer(customer);
 		setLoanForm((prev) => ({
 			...prev,
-			CustomerID: customer.customer_id,
+			customerId: customer.customerId,
 		}));
 		setSearchResults([]);
 		setSearchPhase(false);
 	};
 
 	const getCustomerName = (customerId) => {
-		const customer = customers.find((c) => c.customer_id === customerId);
+		const customer = customers.find((c) => c.customerId === customerId);
 		return customer ? customer.name : "Unknown";
 	};
 
 	const getLoanTypeName = (typeId) => {
-		const type = loanTypes.find((t) => t.loan_type_id === typeId);
+		const type = loanTypes.find((t) => t.loanTypeId === typeId);
 		return type ? type.name : "Unknown";
 	};
 
@@ -144,11 +144,11 @@ function LoanApprovalSystem() {
 	};
 
 	const calculateMaturityDate = (originationDate, typeId) => {
-		const loanType = loanTypes.find((t) => t.loan_type_id === parseInt(typeId));
+		const loanType = loanTypes.find((t) => t.loanTypeId === parseInt(typeId));
 		if (!loanType) return "";
 
 		const origin = new Date(originationDate);
-		origin.setMonth(origin.getMonth() + loanType.duration_in_months);
+		origin.setMonth(origin.getMonth() + loanType.durationInMonths);
 		return origin.toISOString().split("T")[0];
 	};
 
@@ -157,28 +157,28 @@ function LoanApprovalSystem() {
 		setErrorMessage("");
 		setSuccessMessage("");
 
-		if (!loanForm.CustomerID || !loanForm.LoanTypeID || !loanForm.PrincipalAmount) {
+		if (!loanForm.customerId || !loanForm.loanTypeId || !loanForm.principalAmount) {
 			setErrorMessage("All fields are required");
 			return;
 		}
 
 		try {
 			const maturityDate = calculateMaturityDate(
-				loanForm.OriginationDate,
-				loanForm.LoanTypeID,
+				loanForm.originationDate,
+				loanForm.loanTypeId,
 			);
 			const loanData = {
 				...loanForm,
-				CustomerID: parseInt(loanForm.CustomerID),
-				LoanTypeID: parseInt(loanForm.LoanTypeID),
-				principal_amount: parseFloat(loanForm.PrincipalAmount),
-				current_balance: parseFloat(loanForm.PrincipalAmount),
-				MaturityDate: maturityDate,
+				customerId: parseInt(loanForm.customerId),
+				loanTypeId: parseInt(loanForm.loanTypeId),
+				principalAmount: parseFloat(loanForm.principalAmount),
+				currentBalance: parseFloat(loanForm.principalAmount),
+				maturityDate,
 			};
 
 			const result = await apiService.createLoan(loanData);
 			setSuccessMessage(
-				`Loan #${result.loan_id} created with status: Pending Approval`,
+				`Loan #${result.loanId} created with status: Pending Approval`,
 			);
 			resetLoanForm();
 			await loadData();
@@ -271,10 +271,10 @@ function LoanApprovalSystem() {
 		setSearchQuery("");
 		setSearchResults([]);
 		setLoanForm({
-			CustomerID: "",
-			LoanTypeID: "",
-			PrincipalAmount: "",
-			OriginationDate: new Date().toISOString().split("T")[0],
+			customerId: "",
+			loanTypeId: "",
+			principalAmount: "",
+			originationDate: new Date().toISOString().split("T")[0],
 		});
 	};
 
@@ -320,7 +320,7 @@ function LoanApprovalSystem() {
 		pendingApproval: loans.filter((l) => l.status === "Pending Approval").length,
 		totalOutstanding: loans
 			.filter((l) => l.status === "Active")
-			.reduce((sum, l) => sum + parseFloat(l.current_balance), 0),
+			.reduce((sum, l) => sum + parseFloat(l.currentBalance), 0),
 	};
 
 	return (
@@ -417,7 +417,7 @@ function LoanApprovalSystem() {
 							<h5>Customer Found ({searchResults.length})</h5>
 							{searchResults.map((customer) => (
 								<div
-									key={customer.customer_id}
+									key={customer.customerId}
 									style={{
 										padding: "0.8rem",
 										backgroundColor: "#fff",
@@ -433,8 +433,8 @@ function LoanApprovalSystem() {
 										<strong>{customer.name}</strong>
 										<br />
 										<small style={{ color: "#999" }}>
-											ID: {customer.national_id} | Phone:{" "}
-											{customer.phone_number}
+											ID: {customer.nationalId} | Phone:{" "}
+											{customer.phoneNumber}
 										</small>
 									</div>
 									<button
@@ -464,7 +464,7 @@ function LoanApprovalSystem() {
 						<strong>Name:</strong> {selectedCustomer.name}
 					</p>
 					<p>
-						<strong>National ID:</strong> {selectedCustomer.national_id}
+						<strong>National ID:</strong> {selectedCustomer.nationalId}
 					</p>
 				</div>
 			)}
@@ -479,16 +479,16 @@ function LoanApprovalSystem() {
 						<div className="form-group">
 							<label>Loan Type *</label>
 							<select
-								name="LoanTypeID"
-								value={loanForm.LoanTypeID}
+								name="loanTypeId"
+								value={loanForm.loanTypeId}
 								onChange={handleLoanFormChange}
 								required
 							>
 								<option value="">-- Select Loan Type --</option>
 								{loanTypes.map((type) => (
-									<option key={type.loan_type_id} value={type.loan_type_id}>
-										{type.name} ({type.duration_in_months} months @{" "}
-										{(type.interest_rate * 100).toFixed(1)}%)
+									<option key={type.loanTypeId} value={type.loanTypeId}>
+										{type.name} ({type.durationInMonths} months @{" "}
+										{(type.interestRate * 100).toFixed(1)}%)
 									</option>
 								))}
 							</select>
@@ -498,8 +498,8 @@ function LoanApprovalSystem() {
 							<label>Principal Amount *</label>
 							<input
 								type="number"
-								name="PrincipalAmount"
-								value={loanForm.PrincipalAmount}
+								name="principalAmount"
+								value={loanForm.principalAmount}
 								onChange={handleLoanFormChange}
 								placeholder="0.00"
 								step="0.01"
@@ -512,17 +512,17 @@ function LoanApprovalSystem() {
 							<label>Origination Date *</label>
 							<input
 								type="date"
-								name="OriginationDate"
-								value={loanForm.OriginationDate}
+								name="originationDate"
+								value={loanForm.originationDate}
 								onChange={handleLoanFormChange}
 								required
 							/>
-							{loanForm.OriginationDate && loanForm.LoanTypeID && (
+							{loanForm.originationDate && loanForm.loanTypeId && (
 								<small style={{ color: "#667eea", fontWeight: "bold" }}>
 									Maturity Date:{" "}
 									{calculateMaturityDate(
-										loanForm.OriginationDate,
-										loanForm.LoanTypeID,
+										loanForm.originationDate,
+										loanForm.loanTypeId,
 									)}
 								</small>
 							)}
@@ -650,7 +650,7 @@ function LoanApprovalSystem() {
 							const colors = getStatusColor(loan.status);
 							return (
 								<div
-									key={loan.loan_id}
+									key={loan.loanId}
 									style={{
 										borderBottom: "1px solid #eee",
 										paddingBottom: "1rem",
@@ -658,7 +658,7 @@ function LoanApprovalSystem() {
 									}}
 								>
 									<div
-										onClick={() => toggleExpanded(loan.loan_id)}
+										onClick={() => toggleExpanded(loan.loanId)}
 										style={{
 											cursor: "pointer",
 											padding: "0.8rem",
@@ -667,15 +667,15 @@ function LoanApprovalSystem() {
 											border: colors.border,
 										}}
 									>
-										<strong>Loan #{loan.loan_id}</strong> -{" "}
-										{getCustomerName(loan.customer_id)} |
+										<strong>Loan #{loan.loanId}</strong> -{" "}
+										{getCustomerName(loan.customerId)} |
 										<span style={{ marginLeft: "1rem" }}>
-											Type: {getLoanTypeName(loan.loan_type_id)}
+											Type: {getLoanTypeName(loan.loanTypeId)}
 										</span>{" "}
 										|
 										<span style={{ marginLeft: "1rem" }}>
 											Outstanding: $
-											{parseFloat(loan.current_balance).toFixed(2)}
+											{parseFloat(loan.currentBalance).toFixed(2)}
 										</span>{" "}
 										|
 										<span
@@ -691,11 +691,11 @@ function LoanApprovalSystem() {
 											{loan.status}
 										</span>
 										<span style={{ float: "right" }}>
-											{expandedLoanId === loan.loan_id ? "▼" : "▶"}
+											{expandedLoanId === loan.loanId ? "▼" : "▶"}
 										</span>
 									</div>
 
-									{expandedLoanId === loan.loan_id && (
+									{expandedLoanId === loan.loanId && (
 										<div
 											style={{
 												marginTop: "1rem",
@@ -714,7 +714,7 @@ function LoanApprovalSystem() {
 														<td>
 															$
 															{parseFloat(
-																loan.principal_amount,
+																loan.principalAmount,
 															).toFixed(2)}
 														</td>
 														<td
@@ -733,7 +733,7 @@ function LoanApprovalSystem() {
 														<td>
 															$
 															{parseFloat(
-																loan.current_balance,
+																loan.currentBalance,
 															).toFixed(2)}
 														</td>
 														<td
@@ -752,8 +752,8 @@ function LoanApprovalSystem() {
 														<td>
 															$
 															{(
-																parseFloat(loan.principal_amount) -
-																parseFloat(loan.current_balance)
+																parseFloat(loan.principalAmount) -
+																parseFloat(loan.currentBalance)
 															).toFixed(2)}
 														</td>
 														<td
@@ -769,7 +769,7 @@ function LoanApprovalSystem() {
 														<td>
 															<strong>Origination Date:</strong>
 														</td>
-														<td>{loan.origination_date}</td>
+														<td>{loan.originationDate}</td>
 														<td
 															style={{
 																textAlign: "right",
@@ -783,7 +783,7 @@ function LoanApprovalSystem() {
 														<td>
 															<strong>Maturity Date:</strong>
 														</td>
-														<td>{loan.maturity_date || "N/A"}</td>
+														<td>{loan.maturityDate || "N/A"}</td>
 														<td
 															style={{
 																textAlign: "right",
@@ -811,7 +811,7 @@ function LoanApprovalSystem() {
 													<button
 														className="btn btn-success"
 														onClick={() =>
-															handleApproveLoan(loan.loan_id)
+																							handleApproveLoan(loan.loanId)
 														}
 														style={{ marginRight: "0.5rem" }}
 													>
@@ -820,7 +820,7 @@ function LoanApprovalSystem() {
 													<button
 														className="btn btn-danger"
 														onClick={() =>
-															handleRejectLoan(loan.loan_id)
+																							handleRejectLoan(loan.loanId)
 														}
 													>
 														Reject Loan
@@ -841,8 +841,8 @@ function LoanApprovalSystem() {
 													<button
 														className="btn"
 														onClick={() =>
-															handleUpdateLoanStatus(
-																loan.loan_id,
+																							handleUpdateLoanStatus(
+																							loan.loanId,
 																"Defaulted",
 															)
 														}
@@ -853,8 +853,8 @@ function LoanApprovalSystem() {
 													<button
 														className="btn"
 														onClick={() =>
-															handleUpdateLoanStatus(
-																loan.loan_id,
+																							handleUpdateLoanStatus(
+																							loan.loanId,
 																"In Collections",
 															)
 														}
@@ -872,8 +872,8 @@ function LoanApprovalSystem() {
 											>
 												Payment History
 											</h4>
-											{loanPayments[loan.loan_id] &&
-											loanPayments[loan.loan_id].length > 0 ? (
+											{loanPayments[loan.loanId] &&
+											loanPayments[loan.loanId].length > 0 ? (
 												<table
 													style={{
 														width: "100%",
@@ -896,50 +896,50 @@ function LoanApprovalSystem() {
 														</tr>
 													</thead>
 													<tbody>
-														{loanPayments[loan.loan_id].map(
+														{loanPayments[loan.loanId].map(
 															(payment) => (
 																<tr
-																	key={payment.PaymentID}
+																	key={payment.paymentId}
 																	style={{
 																		backgroundColor: "#f9f9f9",
 																	}}
 																>
 																	<td>
 																		{new Date(
-																			payment.PaymentDate,
+																			payment.paymentDate,
 																		).toLocaleDateString()}
 																	</td>
 																	<td>
 																		<strong>
 																			$
 																			{parseFloat(
-																				payment.TotalAmountPaid,
+																				payment.totalAmountPaid,
 																			).toFixed(2)}
 																		</strong>
 																	</td>
 																	<td>
 																		$
 																		{parseFloat(
-																			payment.PrincipalPortion,
+																			payment.principalPortion,
 																		).toFixed(2)}
 																	</td>
 																	<td>
 																		$
 																		{parseFloat(
-																			payment.InterestPortion,
+																			payment.interestPortion,
 																		).toFixed(2)}
 																	</td>
 																	<td
 																		style={{
 																			color:
 																				parseFloat(
-																					payment.LateFeeAssessed,
+																					payment.lateFeeAssessed,
 																				) > 0
 																					? "#e74c3c"
 																					: "#999",
 																			fontWeight:
 																				parseFloat(
-																					payment.LateFeeAssessed,
+																					payment.lateFeeAssessed,
 																				) > 0
 																					? "bold"
 																					: "normal",
@@ -947,7 +947,7 @@ function LoanApprovalSystem() {
 																	>
 																		$
 																		{parseFloat(
-																			payment.LateFeeAssessed,
+																				payment.lateFeeAssessed,
 																		).toFixed(2)}
 																	</td>
 																</tr>
@@ -969,10 +969,10 @@ function LoanApprovalSystem() {
 														borderRadius: "4px",
 													}}
 												>
-													{expandedPaymentForm === loan.loan_id ? (
+													{expandedPaymentForm === loan.loanId ? (
 														<form
 															onSubmit={(e) =>
-																handleRecordPayment(loan.loan_id, e)
+																handleRecordPayment(loan.loanId, e)
 															}
 														>
 															<h5>
@@ -1108,7 +1108,7 @@ function LoanApprovalSystem() {
 														<button
 															className="btn btn-primary"
 															onClick={() =>
-																setExpandedPaymentForm(loan.loan_id)
+																setExpandedPaymentForm(loan.loanId)
 															}
 														>
 															+ Record Payment
@@ -1146,11 +1146,11 @@ function LoanApprovalSystem() {
 						].map((status) => {
 							const statusLoans = loans.filter((l) => l.Status === status);
 							const totalPrincipal = statusLoans.reduce(
-								(sum, l) => sum + parseFloat(l.principal_amount),
+								(sum, l) => sum + parseFloat(l.principalAmount),
 								0,
 							);
 							const totalBalance = statusLoans.reduce(
-								(sum, l) => sum + parseFloat(l.current_balance),
+								(sum, l) => sum + parseFloat(l.currentBalance),
 								0,
 							);
 							return statusLoans.length > 0 ? (

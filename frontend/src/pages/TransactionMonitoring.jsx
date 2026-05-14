@@ -36,7 +36,7 @@ function TransactionMonitoring() {
   };
 
   const getAccountInfo = (accountId) => {
-    return accounts.find(a => a.account_id === accountId);
+    return accounts.find(a => a.accountId === accountId);
   };
 
   const getAccountBalance = (accountId) => {
@@ -47,7 +47,7 @@ function TransactionMonitoring() {
   const getAccountDisplay = (accountId) => {
     const account = getAccountInfo(accountId);
     if (!account) return 'Unknown Account';
-    return `Account ${account.account_id} - $${parseFloat(account.balance).toFixed(2)}`;
+    return `Account ${account.accountId} - $${parseFloat(account.balance).toFixed(2)}`;
   };
 
   const validateFunds = (senderAccountId, amount) => {
@@ -92,7 +92,7 @@ function TransactionMonitoring() {
         amount
       );
 
-      setSuccessMessage(`Transfer initiated with ID #${result.data.transaction_id}. Status: PENDING - Awaiting admin approval`);
+      setSuccessMessage(`Transfer initiated with ID #${result.transactionId}. Status: PENDING - Awaiting admin approval`);
       setTransferData({ senderAccountId: '', receiverAccountId: '', amount: '' });
       setShowTransferForm(false);
       await loadData();
@@ -190,8 +190,8 @@ function TransactionMonitoring() {
               >
                 <option value="">-- Select Sender Account --</option>
                 {accounts.map(account => (
-                  <option key={account.account_id} value={account.account_id}>
-                    Account {account.account_id} - ${parseFloat(account.balance).toFixed(2)}
+                  <option key={account.accountId} value={account.accountId}>
+                    Account {account.accountId} - ${parseFloat(account.balance).toFixed(2)}
                   </option>
                 ))}
               </select>
@@ -210,8 +210,8 @@ function TransactionMonitoring() {
               >
                 <option value="">-- Select Receiver Account --</option>
                 {accounts.map(account => (
-                  <option key={account.account_id} value={account.account_id}>
-                    Account {account.account_id} - ${parseFloat(account.balance).toFixed(2)}
+                  <option key={account.accountId} value={account.accountId}>
+                    Account {account.accountId} - ${parseFloat(account.balance).toFixed(2)}
                   </option>
                 ))}
               </select>
@@ -330,16 +330,16 @@ function TransactionMonitoring() {
               {filteredTransactions.map(transaction => {
                 const statusColors = getStatusColor(transaction.status);
                 return (
-                  <tr key={transaction.transaction_id}>
-                    <td><strong>#{transaction.transaction_id}</strong></td>
+                  <tr key={transaction.transactionId}>
+                    <td><strong>#{transaction.transactionId}</strong></td>
                     <td>
-                      {getAccountDisplay(transaction.sender_id)}
+                      {getAccountDisplay(transaction.senderId)}
                     </td>
                     <td>
-                      {getAccountDisplay(transaction.receiver_id)}
+                      {getAccountDisplay(transaction.receiverId)}
                     </td>
                     <td><strong>${parseFloat(transaction.amount).toFixed(2)}</strong></td>
-                    <td>{new Date(transaction.transaction_time).toLocaleString()}</td>
+                    <td>{new Date(transaction.transactionTime).toLocaleString()}</td>
                     <td>
                       <span style={{
                         padding: '0.4rem 0.8rem',
@@ -361,14 +361,14 @@ function TransactionMonitoring() {
                         <div style={{ display: 'flex', gap: '0.3rem', flexDirection: 'column' }}>
                           <button
                             className="btn btn-success"
-                            onClick={() => handleApproveTransaction(transaction.transaction_id)}
+                            onClick={() => handleApproveTransaction(transaction.transactionId)}
                             style={{ fontSize: '0.85rem', padding: '0.3rem 0.6rem' }}
                           >
                             Approve
                           </button>
                           <button
                             className="btn btn-danger"
-                            onClick={() => handleRejectTransaction(transaction.transaction_id, 'Admin rejected')}
+                            onClick={() => handleRejectTransaction(transaction.transactionId, 'Admin rejected')}
                             style={{ fontSize: '0.85rem', padding: '0.3rem 0.6rem' }}
                           >
                             Reject

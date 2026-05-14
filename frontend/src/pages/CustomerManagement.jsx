@@ -9,15 +9,15 @@ function CustomerManagement() {
   const [editingId, setEditingId] = useState(null);
   const [searchPhase, setSearchPhase] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [searchType, setSearchType] = useState('national_id');
+  const [searchType, setSearchType] = useState('nationalId');
   const [searchResults, setSearchResults] = useState([]);
   const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [formData, setFormData] = useState({
     name: '',
-    phone_number: '',
+    phoneNumber: '',
     address: '',
     birthday: '',
-    national_id: '',
+    nationalId: '',
     profession: ''
   });
   const [errorMessage, setErrorMessage] = useState('');
@@ -71,7 +71,7 @@ function CustomerManagement() {
   const handleSelectCustomer = (customer) => {
     setSelectedCustomer(customer);
     setFormData(customer);
-    setEditingId(customer.customer_id);
+    setEditingId(customer.customerId);
     setSearchPhase(false);
   };
 
@@ -79,10 +79,10 @@ function CustomerManagement() {
     setSelectedCustomer(null);
     setFormData({
       name: '',
-      phone_number: '',
+      phoneNumber: '',
       address: '',
       birthday: '',
-      national_id: '',
+      nationalId: '',
       profession: ''
     });
     setEditingId(null);
@@ -90,7 +90,7 @@ function CustomerManagement() {
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
+      setFormData(prev => ({
       ...prev,
       [name]: value
     }));
@@ -137,14 +137,14 @@ function CustomerManagement() {
     setSelectedCustomer(null);
     setSearchQuery('');
     setSearchResults([]);
-    setFormData({
-      name: '',
-      phone_number: '',
-      address: '',
-      birthday: '',
-      national_id: '',
-      profession: ''
-    });
+        setFormData({
+              name: '',
+              phoneNumber: '',
+              address: '',
+              birthday: '',
+              nationalId: '',
+              profession: ''
+            });
   };
 
   if (loading) {
@@ -178,10 +178,10 @@ function CustomerManagement() {
             resetForm();
             setFormData({
               name: '',
-              phone_number: '',
+              phoneNumber: '',
               address: '',
               birthday: '',
-              national_id: '',
+              nationalId: '',
               profession: ''
             });
             setShowForm(true);
@@ -208,8 +208,8 @@ function CustomerManagement() {
                     value={searchType}
                     onChange={(e) => setSearchType(e.target.value)}
                   >
-                    <option value="national_id">National ID</option>
-                    <option value="phone_number">Phone Number</option>
+                    <option value="nationalId">National ID</option>
+                    <option value="phoneNumber">Phone Number</option>
                     <option value="name">Name</option>
                   </select>
                 </div>
@@ -219,7 +219,7 @@ function CustomerManagement() {
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder={searchType === 'national_id' ? 'e.g. 25001011234567' : searchType === 'phone_number' ? 'e.g. 01000000001' : 'e.g. Ahmed Hassan'}
+                    placeholder={searchType === 'nationalId' ? 'e.g. 25001011234567' : searchType === 'phoneNumber' ? 'e.g. 01000000001' : 'e.g. Ahmed Hassan'}
                   />
                 </div>
                 <button type="submit" className="btn btn-primary">
@@ -234,7 +234,7 @@ function CustomerManagement() {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                   {searchResults.map(customer => (
                     <div
-                      key={customer.customer_id}
+                      key={customer.customerId}
                       style={{
                         padding: '0.8rem',
                         backgroundColor: '#fff',
@@ -249,7 +249,7 @@ function CustomerManagement() {
                         <strong>{customer.name}</strong>
                         <br />
                         <small style={{ color: '#999' }}>
-                          ID: {customer.customer_id} | Phone: {customer.phone_number} | NationalID: {customer.national_id}
+                          ID: {customer.customerId} | Phone: {customer.phoneNumber} | NationalID: {customer.nationalId}
                         </small>
                       </div>
                       <button
@@ -268,8 +268,8 @@ function CustomerManagement() {
           <div style={{ backgroundColor: '#d4edda', padding: '1rem', borderRadius: '4px', marginBottom: '1rem' }}>
             <h4>✓ Step 1 Complete: Customer Found</h4>
             <p><strong>Name:</strong> {selectedCustomer.name}</p>
-            <p><strong>Phone:</strong> {selectedCustomer.phone_number}</p>
-            <p><strong>National ID:</strong> {selectedCustomer.national_id}</p>
+            <p><strong>Phone:</strong> {selectedCustomer.phoneNumber}</p>
+            <p><strong>National ID:</strong> {selectedCustomer.nationalId}</p>
           </div>
         )}
       </div>
@@ -292,8 +292,8 @@ function CustomerManagement() {
               <label>Phone Number *</label>
               <input
                 type="tel"
-                name="phone_number"
-                value={formData.phone_number}
+                name="phoneNumber"
+                value={formData.phoneNumber}
                 onChange={handleInputChange}
                 required
               />
@@ -302,8 +302,8 @@ function CustomerManagement() {
               <label>National ID *</label>
               <input
                 type="text"
-                name="national_id"
-                value={formData.national_id}
+                name="nationalId"
+                value={formData.nationalId}
                 onChange={handleInputChange}
                 required
               />
@@ -359,7 +359,7 @@ function CustomerManagement() {
           <button
             className="btn btn-danger"
             onClick={() => {
-              handleDelete(selectedCustomer.customer_id);
+              handleDelete(selectedCustomer.customerId);
               resetForm();
             }}
             style={{ marginRight: '0.5rem' }}
@@ -396,15 +396,15 @@ function CustomerManagement() {
             <tbody>
               {customers.map(customer => (
                 <tr
-                  key={customer.customer_id}
+                  key={customer.customerId}
                   style={{
-                    backgroundColor: selectedCustomer?.customer_id === customer.customer_id ? '#d4edda' : 'transparent'
+                    backgroundColor: selectedCustomer?.customerId === customer.customerId ? '#d4edda' : 'transparent'
                   }}
                 >
-                  <td>{customer.customer_id}</td>
+                  <td>{customer.customerId}</td>
                   <td>{customer.name}</td>
-                  <td>{customer.phone_number}</td>
-                  <td>{customer.national_id}</td>
+                  <td>{customer.phoneNumber}</td>
+                  <td>{customer.nationalId}</td>
                   <td>{customer.profession || '-'}</td>
                 </tr>
               ))}

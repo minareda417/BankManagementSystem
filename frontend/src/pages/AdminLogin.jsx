@@ -2,7 +2,8 @@ import React, { useState } from "react";
 import { useAuth } from "../context/Auth/AuthContext";
 import { useApiService } from "../services/apiService";
 
-const API_BASE = "http://localhost:8000";
+const API_BASE =
+  import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api/v1";
 
 function AdminLogin({ onLoginSuccess }) {
 	const apiService = useApiService();
@@ -24,7 +25,7 @@ function AdminLogin({ onLoginSuccess }) {
 		}
 
 		try {
-			const response = await fetch(`${API_BASE}/admin/login`, {
+      const response = await fetch(`${API_BASE}/auth/login`, {
 				method: "POST",
 				headers: { "content-type": "application/json" },
 				body: JSON.stringify({
@@ -39,7 +40,7 @@ function AdminLogin({ onLoginSuccess }) {
 			}
 
 			const data = await response.json();
-			const token = data.access_token;
+      const token = data.accessToken;
 
 			if (!token) {
 				setError("Incorrect token");

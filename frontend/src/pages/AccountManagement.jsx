@@ -10,9 +10,9 @@ function AccountManagement() {
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [formData, setFormData] = useState({
-    customer_id: '',
-    branch_id: '',
-    type_id: '',
+    customerId: '',
+    branchId: '',
+    typeId: '',
     balance: ''
   });
 
@@ -51,17 +51,17 @@ function AccountManagement() {
     e.preventDefault();
     try {
       await apiService.createAccount({
-        customer_id: parseInt(formData.customer_id),
-        branch_id: parseInt(formData.branch_id),
-        type_id: parseInt(formData.type_id),
+        customerId: parseInt(formData.customerId),
+        branchId: parseInt(formData.branchId),
+        typeId: parseInt(formData.typeId),
         balance: parseFloat(formData.balance)
       });
       await loadData();
       setShowForm(false);
       setFormData({
-        customer_id: '',
-        branch_id: '',
-        type_id: '',
+        customerId: '',
+        branchId: '',
+        typeId: '',
         balance: ''
       });
     } catch (error) {
@@ -73,25 +73,25 @@ function AccountManagement() {
   const handleCancel = () => {
     setShowForm(false);
     setFormData({
-      customer_id: '',
-      branch_id: '',
-      type_id: '',
+      customerId: '',
+      branchId: '',
+      typeId: '',
       balance: ''
     });
   };
 
   const getCustomerName = (customerId) => {
-    const customer = customers.find(c => c.customer_id === customerId);
+    const customer = customers.find(c => c.customerId === customerId);
     return customer ? customer.name : 'Unknown';
   };
 
   const getBranchName = (branchId) => {
-    const branch = branches.find(b => b.branch_id === branchId);
+    const branch = branches.find(b => b.branchId === branchId);
     return branch ? branch.name : 'Unknownnn';
   };
 
   const getAccountTypeName = (typeId) => {
-    const type = accountTypes.find(t => t.type_id === typeId);
+    const type = accountTypes.find(t => t.typeId === typeId);
     return type ? type.name : 'Unknown';
   };
 
@@ -115,15 +115,15 @@ function AccountManagement() {
             <div className="form-group">
               <label>Customer</label>
               <select
-                name="customer_id"
-                value={formData.customer_id}
+                name="customerId"
+                value={formData.customerId}
                 onChange={handleInputChange}
                 required
               >
                 <option value="">Select a customer</option>
                 {customers.map(customer => (
-                  <option key={customer.customer_id} value={customer.customer_id}>
-                    {customer.name} ({customer.customer_id})
+                  <option key={customer.customerId} value={customer.customerId}>
+                    {customer.name} ({customer.customerId})
                   </option>
                 ))}
               </select>
@@ -131,14 +131,14 @@ function AccountManagement() {
             <div className="form-group">
               <label>Branch</label>
               <select
-                name="branch_id"
-                value={formData.branch_id}
+                name="branchId"
+                value={formData.branchId}
                 onChange={handleInputChange}
                 required
               >
                 <option value="">Select a branch</option>
                 {branches.map(branch => (
-                  <option key={branch.branch_id} value={branch.branch_id}>
+                  <option key={branch.branchId} value={branch.branchId}>
                     {branch.name}
                   </option>
                 ))}
@@ -147,14 +147,14 @@ function AccountManagement() {
             <div className="form-group">
               <label>Account Type</label>
               <select
-                name="type_id"
-                value={formData.type_id}
+                name="typeId"
+                value={formData.typeId}
                 onChange={handleInputChange}
                 required
               >
                 <option value="">Select account type</option>
                 {accountTypes.map(type => (
-                  <option key={type.type_id} value={type.type_id}>
+                  <option key={type.typeId} value={type.typeId}>
                     {type.name}
                   </option>
                 ))}
@@ -196,11 +196,11 @@ function AccountManagement() {
             </thead>
             <tbody>
               {accounts.map(account => (
-                <tr key={account.account_id}>
-                  <td>{account.account_id}</td>
-                  <td>{getCustomerName(account.customer_id)}</td>
-                  <td>{getBranchName(account.branch_id)}</td>
-                  <td>{getAccountTypeName(account.type_id)}</td>
+                <tr key={account.accountId}>
+                  <td>{account.accountId}</td>
+                  <td>{getCustomerName(account.customerId)}</td>
+                  <td>{getBranchName(account.branchId)}</td>
+                  <td>{getAccountTypeName(account.typeId)}</td>
                   <td>${parseFloat(account.balance).toFixed(2)}</td>
                 </tr>
               ))}
