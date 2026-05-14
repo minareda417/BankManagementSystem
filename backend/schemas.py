@@ -63,7 +63,7 @@ class TransactionCreate(BaseModel):
     receiverId: int
     transactionTime: Optional[datetime] = None
     amount: float
-    status: Literal["accepted", "rejected", "pending"]
+    status: Optional[Literal["accepted", "rejected", "pending"]] = "pending"
 
 
 class LoanTypeCreate(BaseModel):
@@ -76,7 +76,7 @@ class LoanTypeCreate(BaseModel):
 class LoanCreate(BaseModel):
     customerId: int
     loanTypeId: int
-    principalPayment: float
+    principalAmount: float
     currentBalance: float
     originationDate: date
     maturityDate: date
@@ -84,7 +84,6 @@ class LoanCreate(BaseModel):
 
 
 class LoanPaymentCreate(BaseModel):
-    loan_id: int
     paymentDate: Optional[datetime] = None
     totalAmountPaid: float
     principalPortion: float
