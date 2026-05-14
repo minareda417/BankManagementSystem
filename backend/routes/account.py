@@ -6,8 +6,10 @@ from ..models import Customer, Branch, AccountType, Account
 from ..schemas import AccountCreate
 
 accountRouter = APIRouter(tags=["Account"])
-@accountRouter.get("/getallaccountsinfo", status_code=status.HTTP_200_OK)
-def get_account_info(
+
+
+@accountRouter.get("", status_code=status.HTTP_200_OK)
+def list_accounts(
     db: Session = Depends(get_db),
     current_user: str = Depends(get_current_user),
 ):
@@ -19,11 +21,11 @@ def get_account_info(
 
         def _serialize(account):
             return {
-                "account_id": getattr(account, "account_id", None),
-                "customer_id": getattr(account, "customer_id", None),
-                "branch_id": getattr(account, "branch_id", None),
-                "type_id": getattr(account, "type_id", None),
-                "balance": getattr(account, "balance", None),
+                "accountId": getattr(account, "account_id", None),
+                "customerId": getattr(account, "customer_id", None),
+                "branchId": getattr(account, "branch_id", None),
+                "typeId": getattr(account, "type_id", None),
+                "balance": float(account.balance) if account.balance is not None else 0.0,
             }
 
         return (
@@ -36,8 +38,8 @@ def get_account_info(
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-@accountRouter.get("/getaccountinfo/{account_id}", status_code=status.HTTP_200_OK)
-def get_account_info(
+@accountRouter.get("/{account_id}", status_code=status.HTTP_200_OK)
+def get_account(
     account_id: int,
     db: Session = Depends(get_db),
     current_user: str = Depends(get_current_user),
@@ -49,11 +51,11 @@ def get_account_info(
             raise HTTPException(status_code=404, detail="Account not found")
 
         return {
-            "account_id": account.account_id,
-            "customer_id": account.customer_id,
-            "branch_id": account.branch_id,
-            "type_id": account.type_id,
-            "balance": float(account.balance) if account.balance is not None else 0.00,
+            "accountId": account.account_id,
+            "customerId": account.customer_id,
+            "branchId": account.branch_id,
+            "typeId": account.type_id,
+            "balance": float(account.balance) if account.balance is not None else 0.0,
         }
     except HTTPException as e:
         raise e
@@ -61,10 +63,8 @@ def get_account_info(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@accountRouter.get(
-    "/getcustomeraccountsinfo/{customer_id}", status_code=status.HTTP_200_OK
-)
-def get_customer_accounts_info(
+@accountRouter.get("/customers/{customer_id}", status_code=status.HTTP_200_OK)
+def list_customer_accounts(
     customer_id: int,
     db: Session = Depends(get_db),
     current_user: str = Depends(get_current_user),
@@ -80,11 +80,11 @@ def get_customer_accounts_info(
 
         def _serialize(account):
             return {
-                "account_id": getattr(account, "account_id", None),
-                "customer_id": getattr(account, "customer_id", None),
-                "branch_id": getattr(account, "branch_id", None),
-                "type_id": getattr(account, "type_id", None),
-                "balance": getattr(account, "balance", None),
+                "accountId": getattr(account, "account_id", None),
+                "customerId": getattr(account, "customer_id", None),
+                "branchId": getattr(account, "branch_id", None),
+                "typeId": getattr(account, "type_id", None),
+                "balance": float(account.balance) if account.balance is not None else 0.0,
             }
 
         return (
@@ -96,7 +96,7 @@ def get_customer_accounts_info(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@accountRouter.post("/addaccount", status_code=status.HTTP_201_CREATED)
+@accountRouter.post("", status_code=status.HTTP_201_CREATED)
 def create_account(
     payload: AccountCreate,
     db: Session = Depends(get_db),
@@ -142,10 +142,10 @@ def create_account(
         db.refresh(new_account)
 
         return {
-            "account_id": new_account.account_id,
-            "customer_id": new_account.customer_id,
-            "branch_id": new_account.branch_id,
-            "type_id": new_account.type_id,
+            "accountId": new_account.account_id,
+            "customerId": new_account.customer_id,
+            "branchId": new_account.branch_id,
+            "typeId": new_account.type_id,
             "balance": float(new_account.balance),
         }
 
@@ -156,7 +156,7 @@ def create_account(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@accountRouter.delete("/deleteaccount/{account_id}", status_code=status.HTTP_200_OK)
+@accountRouter.delete("/{account_id}", status_code=status.HTTP_200_OK)
 def delete_account(
     account_id: int,
     db: Session = Depends(get_db),

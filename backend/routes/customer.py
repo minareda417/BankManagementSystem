@@ -8,7 +8,7 @@ from ..schemas import CustomerCreate, CustomerUpdate
 customerRouter = APIRouter(tags=["Customer"])
 
 
-@customerRouter.get("/getallcustomersinfo", status_code=status.HTTP_200_OK)
+@customerRouter.get("", status_code=status.HTTP_200_OK)
 def get_all_customers_info(
     db: Session = Depends(get_db), current_user: str = Depends(get_current_user)
 ):
@@ -17,16 +17,16 @@ def get_all_customers_info(
 
         def _serialize(customer):
             return {
-                "customer_id": getattr(customer, "customer_id", None),
+                "customerId": getattr(customer, "customer_id", None),
                 "name": getattr(customer, "name", None),
-                "phone_number": getattr(customer, "phone_number", None),
+                "phoneNumber": getattr(customer, "phone_number", None),
                 "address": getattr(customer, "address", None),
                 "birthday": (
                     customer.birthday.isoformat()
                     if getattr(customer, "birthday", None)
                     else None
                 ),
-                "national_id": getattr(customer, "national_id", None),
+                "nationalId": getattr(customer, "national_id", None),
                 "profession": getattr(customer, "profession", None),
             }
 
@@ -39,7 +39,7 @@ def get_all_customers_info(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@customerRouter.get("/getcustomerinfo/{customer_id}", status_code=status.HTTP_200_OK)
+@customerRouter.get("/{customer_id}", status_code=status.HTTP_200_OK)
 def get_customer_info(
     customer_id: int,
     db: Session = Depends(get_db),
@@ -51,16 +51,16 @@ def get_customer_info(
         )
         return (
             {
-                "customer_id": getattr(customer, "customer_id", None),
+                "customerId": getattr(customer, "customer_id", None),
                 "name": getattr(customer, "name", None),
-                "phone_number": getattr(customer, "phone_number", None),
+                "phoneNumber": getattr(customer, "phone_number", None),
                 "address": getattr(customer, "address", None),
                 "birthday": (
                     customer.birthday.isoformat()
                     if getattr(customer, "birthday", None)
                     else None
                 ),
-                "national_id": getattr(customer, "national_id", None),
+                "nationalId": getattr(customer, "national_id", None),
                 "profession": getattr(customer, "profession", None),
             }
             if customer is not None
@@ -70,7 +70,7 @@ def get_customer_info(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@customerRouter.post("/addnewcustomer", status_code=status.HTTP_201_CREATED)
+@customerRouter.post("", status_code=status.HTTP_201_CREATED)
 def add_new_customer(
     payload: CustomerCreate,
     db: Session = Depends(get_db),
@@ -89,12 +89,12 @@ def add_new_customer(
         db.commit()
         db.refresh(customer)
         return {
-            "customer_id": customer.customer_id,
+            "customerId": customer.customer_id,
             "name": customer.name,
-            "phone_number": customer.phone_number,
+            "phoneNumber": customer.phone_number,
             "address": customer.address,
             "birthday": customer.birthday.isoformat() if customer.birthday else None,
-            "national_id": customer.national_id,
+            "nationalId": customer.national_id,
             "profession": customer.profession,
         }
     except Exception as e:
@@ -102,7 +102,7 @@ def add_new_customer(
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@customerRouter.delete("/deletecustomer/{customer_id}", status_code=status.HTTP_200_OK)
+@customerRouter.delete("/{customer_id}", status_code=status.HTTP_200_OK)
 def delete_customer(
     customer_id: int,
     db: Session = Depends(get_db),
@@ -117,12 +117,14 @@ def delete_customer(
         db.delete(customer)
         db.commit()
         return {"message": f"Customer {customer_id} deleted"}
+    except HTTPException:
+        raise
     except Exception as e:
         db.rollback()
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@customerRouter.put("/updatecustomer/{customer_id}", status_code=status.HTTP_200_OK)
+@customerRouter.put("/{customer_id}", status_code=status.HTTP_200_OK)
 def update_customer(
     payload: CustomerUpdate,
     customer_id: int,
@@ -150,12 +152,12 @@ def update_customer(
         db.commit()
         db.refresh(customer)
         return {
-            "customer_id": customer.customer_id,
+            "customerId": customer.customer_id,
             "name": customer.name,
-            "phone_number": customer.phone_number,
+            "phoneNumber": customer.phone_number,
             "address": customer.address,
             "birthday": customer.birthday.isoformat() if customer.birthday else None,
-            "national_id": customer.national_id,
+            "nationalId": customer.national_id,
             "profession": customer.profession,
         }
     except Exception as e:

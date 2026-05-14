@@ -7,8 +7,8 @@ from ..models import LoanPayments
 loanPaymentsRouter = APIRouter(tags=["LoanPayments"])
 
 
-@loanPaymentsRouter.get("/getloanpayments/{loan_id}", status_code=status.HTTP_200_OK)
-def get_account_info(
+@loanPaymentsRouter.get("/{loan_id}/payments", status_code=status.HTTP_200_OK)
+def list_loan_payments(
     loan_id: int,
     db: Session = Depends(get_db),
     current_user: str = Depends(get_current_user),
@@ -21,19 +21,27 @@ def get_account_info(
         if not loan_payments:
             return []
 
-        def _serialize(loanType):
+        def _serialize(payment):
             return {
-                "PaymentID": getattr(loanType, "PaymentID", None),
-                "LoanID": getattr(loanType, "LoanID", None),
-                "PaymentDate": getattr(loanType, "PaymentDate", None),
-                "TotalAmountPaid": getattr(loanType, "TotalAmountPaid", None),
-                "PrincipalPortion": getattr(loanType, "PrincipalPortion", None),
-                "InterestPortion": getattr(loanType, "InterestPortion", None),
-                "LateFeeAssessed": getattr(loanType, "LateFeeAssessed", None),
+                "paymentId": getattr(payment, "PaymentID", None),
+                "loanId": getattr(payment, "LoanID", None),
+                "paymentDate": getattr(payment, "PaymentDate", None),
+                "totalAmountPaid": float(payment.TotalAmountPaid)
+                if getattr(payment, "TotalAmountPaid", None) is not None
+                else None,
+                "principalPortion": float(payment.PrincipalPortion)
+                if getattr(payment, "PrincipalPortion", None) is not None
+                else None,
+                "interestPortion": float(payment.InterestPortion)
+                if getattr(payment, "InterestPortion", None) is not None
+                else None,
+                "lateFeeAssessed": float(payment.LateFeeAssessed)
+                if getattr(payment, "LateFeeAssessed", None) is not None
+                else None,
             }
 
         return (
-            [_serialize(loanType) for loanType in loan_payments]
+            [_serialize(payment) for payment in loan_payments]
             if loan_payments is not None
             else {"message": "No loan payments in the bank"}
         )

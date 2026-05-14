@@ -8,7 +8,7 @@ from ..schemas import TransactionCreate
 transactionRouter = APIRouter(tags=["Transaction"])
 
 
-@transactionRouter.get("/getalltransactions", status_code=status.HTTP_200_OK)
+@transactionRouter.get("", status_code=status.HTTP_200_OK)
 def get_all_transactions(
     db: Session = Depends(get_db), current_user: str = Depends(get_current_user)
 ):
@@ -18,14 +18,16 @@ def get_all_transactions(
         if not all_transactions:
             raise HTTPException(status_code=404, detail="transactions not found")
 
-        def _serialize(transactions):
+        def _serialize(transaction):
             return {
-                "transaction_id": getattr(transactions, "transaction_id", None),
-                "sender_id": getattr(transactions, "sender_id", None),
-                "receiver_id": getattr(transactions, "receiver_id", None),
-                "transaction_time": getattr(transactions, "transaction_time", None),
-                "amount": getattr(transactions, "amount", None),
-                "status": getattr(transactions, "status", None),
+                "transactionId": getattr(transaction, "transaction_id", None),
+                "senderId": getattr(transaction, "sender_id", None),
+                "receiverId": getattr(transaction, "receiver_id", None),
+                "transactionTime": getattr(transaction, "transaction_time", None),
+                "amount": float(transaction.amount)
+                if getattr(transaction, "amount", None) is not None
+                else None,
+                "status": getattr(transaction, "status", None),
             }
 
         return (
@@ -181,10 +183,10 @@ def create_transaction(
 
         return {
             "message": "Transaction initiated",
-            "transaction_id": new_transaction.transaction_id,
-            "sender_new_balance": sender_account.balance,
-            "receiver_new_balance": receiver_account.balance,
-            "amount_transferred": payload.amount,
+            "transactionId": new_transaction.transaction_id,
+            "senderNewBalance": float(sender_account.balance),
+            "receiverNewBalance": float(receiver_account.balance),
+            "amountTransferred": payload.amount,
         }
 
     except HTTPException as e:

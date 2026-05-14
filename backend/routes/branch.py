@@ -8,7 +8,7 @@ from ..db import get_db
 branchRouter = APIRouter(tags=["Branch"])
 
 
-@branchRouter.get("/getallbranchesinfo", status_code=status.HTTP_200_OK)
+@branchRouter.get("", status_code=status.HTTP_200_OK)
 def get_all_branches_info(
     db: Session = Depends(get_db), current_user: str = Depends(get_current_user)
 ):
@@ -17,7 +17,7 @@ def get_all_branches_info(
 
         def _serialize(branch):
             return {
-                "branch_id": getattr(branch, "branch_id", None),
+                "branchId": getattr(branch, "branch_id", None),
                 "name": getattr(branch, "name", None),
                 "address": getattr(branch, "address", None),
             }
@@ -31,7 +31,7 @@ def get_all_branches_info(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@branchRouter.get("/getbranchinfo/{branch_id}", status_code=status.HTTP_200_OK)
+@branchRouter.get("/{branch_id}", status_code=status.HTTP_200_OK)
 def get_branch_info(
     branch_id: int,
     db: Session = Depends(get_db),
@@ -43,7 +43,7 @@ def get_branch_info(
             raise HTTPException(status_code=404, detail="Branch not found")
 
         return {
-            "branch_id": getattr(branch, "branch_id", None),
+            "branchId": getattr(branch, "branch_id", None),
             "name": getattr(branch, "name", None),
             "address": getattr(branch, "address", None),
         }
@@ -51,7 +51,7 @@ def get_branch_info(
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@branchRouter.post("/addnewbranch", status_code=status.HTTP_201_CREATED)
+@branchRouter.post("", status_code=status.HTTP_201_CREATED)
 def add_new_branch(
     payload: BranchCreate,
     db: Session = Depends(get_db),
@@ -67,7 +67,7 @@ def add_new_branch(
         db.refresh(branch)
 
         return {
-            "branch_id": branch.branch_id,
+            "branchId": branch.branch_id,
             "name": branch.name,
             "address": branch.address,
         }
@@ -76,7 +76,7 @@ def add_new_branch(
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@branchRouter.delete("/deletebranch/{branch_id}", status_code=status.HTTP_200_OK)
+@branchRouter.delete("/{branch_id}", status_code=status.HTTP_200_OK)
 def delete_branch(
     branch_id: int,
     db: Session = Depends(get_db),
@@ -89,12 +89,14 @@ def delete_branch(
         db.delete(branch)
         db.commit()
         return {"message": f"Branch {branch_id} deleted"}
+    except HTTPException:
+        raise
     except Exception as e:
         db.rollback()
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@branchRouter.put("/updatebranch/{branch_id}", status_code=status.HTTP_200_OK)
+@branchRouter.put("/{branch_id}", status_code=status.HTTP_200_OK)
 def update_branch(
     payload: BranchUpdate,
     branch_id: int,
@@ -113,7 +115,7 @@ def update_branch(
         db.refresh(branch)
 
         return {
-            "branch_id": branch.branch_id,
+            "branchId": branch.branch_id,
             "name": branch.name,
             "address": branch.address,
         }

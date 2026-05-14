@@ -8,7 +8,7 @@ from ..db import get_db
 loanRouter = APIRouter(tags=["Loan"])
 
 
-@loanRouter.get("/getallloans", status_code=status.HTTP_200_OK)
+@loanRouter.get("", status_code=status.HTTP_200_OK)
 def get_all_loans(
     db: Session = Depends(get_db), current_user: str = Depends(get_current_user)
 ):
@@ -20,17 +20,21 @@ def get_all_loans(
 
         def _serialize(loan):
             return {
-                "loan_id": getattr(loan, "LoanID", None),
-                "customer_id": getattr(loan, "CustomerID", None),
-                "loan_type_id": getattr(loan, "LoanTypeID", None),
-                "principal_amount": getattr(loan, "PrincipalAmount", None),
-                "current_balance": getattr(loan, "CurrentBalance", None),
-                "origination_date": (
+                "loanId": getattr(loan, "LoanID", None),
+                "customerId": getattr(loan, "CustomerID", None),
+                "loanTypeId": getattr(loan, "LoanTypeID", None),
+                "principalAmount": float(loan.PrincipalAmount)
+                if getattr(loan, "PrincipalAmount", None) is not None
+                else None,
+                "currentBalance": float(loan.CurrentBalance)
+                if getattr(loan, "CurrentBalance", None) is not None
+                else None,
+                "originationDate": (
                     loan.OriginationDate.isoformat()
                     if getattr(loan, "OriginationDate", None)
                     else None
                 ),
-                "maturity_date": (
+                "maturityDate": (
                     loan.MaturityDate.isoformat()
                     if getattr(loan, "MaturityDate", None)
                     else None
@@ -46,37 +50,37 @@ def get_all_loans(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@loanRouter.get("/{id}", status_code=status.HTTP_200_OK)
+@loanRouter.get("/customers/{customer_id}", status_code=status.HTTP_200_OK)
 def get_customer_loans(
-    id: int,
+    customer_id: int,
     db: Session = Depends(get_db),
     current_user: str = Depends(get_current_user),
 ):
     try:
-        loans = db.query(Loan).filter(Loan.CustomerID == id).all()
+        loans = db.query(Loan).filter(Loan.CustomerID == customer_id).all()
 
         def _serialize(loan: Loan) -> dict:
             return {
-                "loan_id": loan.LoanID,
-                "loan_type_id": loan.LoanTypeID,
-                "principal_amount": (
+                "loanId": loan.LoanID,
+                "loanTypeId": loan.LoanTypeID,
+                "principalAmount": (
                     float(loan.PrincipalAmount)
                     if loan.PrincipalAmount is not None
                     else None
                 ),
-                "current_balance": (
+                "currentBalance": (
                     float(loan.CurrentBalance)
                     if loan.CurrentBalance is not None
                     else None
                 ),
-                "origination_date": (
+                "originationDate": (
                     loan.OriginationDate.isoformat() if loan.OriginationDate else None
                 ),
-                "maturity_date": (
+                "maturityDate": (
                     loan.MaturityDate.isoformat() if loan.MaturityDate else None
                 ),
                 "status": loan.Status,
-                "loan_type_name": (
+                "loanTypeName": (
                     loan.loan_type.name if getattr(loan, "loan_type", None) else None
                 ),
             }
@@ -86,7 +90,7 @@ def get_customer_loans(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@loanRouter.post("/addnewloan", status_code=status.HTTP_200_OK)
+@loanRouter.post("", status_code=status.HTTP_200_OK)
 def add_new_loan(
     payload: LoanCreate,
     db: Session = Depends(get_db),
@@ -96,7 +100,7 @@ def add_new_loan(
         new_loan = Loan(
             CustomerID=payload.customerId,
             LoanTypeID=payload.loanTypeId,
-            PrincipalAmount=payload.principalPayment,
+            PrincipalAmount=payload.principalAmount,
             CurrentBalance=payload.currentBalance,
             OriginationDate=payload.originationDate,
             MaturityDate=payload.maturityDate,
@@ -108,11 +112,11 @@ def add_new_loan(
         db.refresh(new_loan)
 
         return {
-            "loan_id": new_loan.LoanID,
+            "loanId": new_loan.LoanID,
             "customerId": new_loan.CustomerID,
             "loanTypeId": new_loan.LoanTypeID,
-            "principalPayment": new_loan.PrincipalAmount,
-            "currentBalance": new_loan.CurrentBalance,
+            "principalAmount": float(new_loan.PrincipalAmount),
+            "currentBalance": float(new_loan.CurrentBalance),
             "originationDate": (
                 new_loan.OriginationDate.isoformat()
                 if new_loan.OriginationDate
@@ -128,7 +132,7 @@ def add_new_loan(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@loanRouter.post("/approve/{loan_id}", status_code=status.HTTP_200_OK)
+@loanRouter.post("/{loan_id}/approve", status_code=status.HTTP_200_OK)
 def approve_loan(
     loan_id: int,
     db: Session = Depends(get_db),
@@ -144,7 +148,7 @@ def approve_loan(
         db.refresh(loan)
 
         return {
-            "loan_id": loan.LoanID,
+            "loanId": loan.LoanID,
             "status": loan.Status,
         }
     except HTTPException:
@@ -153,7 +157,7 @@ def approve_loan(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@loanRouter.post("/reject/{loan_id}", status_code=status.HTTP_200_OK)
+@loanRouter.post("/{loan_id}/reject", status_code=status.HTTP_200_OK)
 def reject_loan(
     loan_id: int,
     db: Session = Depends(get_db),
@@ -174,7 +178,7 @@ def reject_loan(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@loanRouter.post("/payments/{loan_id}", status_code=status.HTTP_201_CREATED)
+@loanRouter.post("/{loan_id}/payments", status_code=status.HTTP_201_CREATED)
 def record_loan_payment(
     loan_id: int,
     payload: LoanPaymentCreate,
@@ -205,9 +209,9 @@ def record_loan_payment(
         db.refresh(payment)
 
         return {
-            "payment_id": payment.PaymentID,
-            "loan_id": payment.LoanID,
-            "current_balance": float(loan.CurrentBalance),
+            "paymentId": payment.PaymentID,
+            "loanId": payment.LoanID,
+            "currentBalance": float(loan.CurrentBalance),
             "status": loan.Status,
         }
     except HTTPException:
@@ -216,7 +220,7 @@ def record_loan_payment(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@loanRouter.put("/status/{loan_id}", status_code=status.HTTP_200_OK)
+@loanRouter.put("/{loan_id}/status", status_code=status.HTTP_200_OK)
 def update_loan_status(
     loan_id: int,
     payload: dict,
@@ -237,7 +241,7 @@ def update_loan_status(
         db.refresh(loan)
 
         return {
-            "loan_id": loan.LoanID,
+            "loanId": loan.LoanID,
             "status": loan.Status,
         }
     except HTTPException:

@@ -7,8 +7,8 @@ from ..models import LoanType
 loanTypeRouter = APIRouter(tags=["LoanTypes"])
 
 
-@loanTypeRouter.get("/getallloantypesinfo", status_code=status.HTTP_200_OK)
-def get_account_info(
+@loanTypeRouter.get("", status_code=status.HTTP_200_OK)
+def list_loan_types(
     db: Session = Depends(get_db),
     current_user: str = Depends(get_current_user),
 ):
@@ -18,17 +18,19 @@ def get_account_info(
         if not all_loan_types:
             raise HTTPException(status_code=404, detail="Loan not found")
 
-        def _serialize(loanType):
+        def _serialize(loan_type):
             return {
-                "loan_type_id": getattr(loanType, "loan_type_id", None),
-                "name": getattr(loanType, "name", None),
-                "interest_rate": getattr(loanType, "interest_rate", None),
-                "is_secured": getattr(loanType, "is_secured", None),
-                "duration_in_months": getattr(loanType, "duration_in_months", None),
+                "loanTypeId": getattr(loan_type, "loan_type_id", None),
+                "name": getattr(loan_type, "name", None),
+                "interestRate": float(loan_type.interest_rate)
+                if getattr(loan_type, "interest_rate", None) is not None
+                else None,
+                "isSecured": getattr(loan_type, "is_secured", None),
+                "durationInMonths": getattr(loan_type, "duration_in_months", None),
             }
 
         return (
-            [_serialize(loanType) for loanType in all_loan_types]
+            [_serialize(loan_type) for loan_type in all_loan_types]
             if all_loan_types is not None
             else {"message": "No loans in the bank"}
         )
