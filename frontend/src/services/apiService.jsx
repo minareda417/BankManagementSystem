@@ -2,7 +2,8 @@ import { useAuth } from "../context/Auth/AuthContext"; // Adjust path if needed
 import axios from "axios";
 import { mockDatabase, saveMockDatabase } from "../mockDatabase";
 
-const API_BASE = "http://localhost:8000";
+const API_BASE =
+	import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api/v1";
 
 export const useApiService = () => {
 	const { token } = useAuth();
@@ -13,7 +14,7 @@ export const useApiService = () => {
 	});
 
 	async function getCustomers() {
-		const response = await fetch(`${API_BASE}/customers/getallcustomersinfo`, getAuthHeaders());
+		const response = await fetch(`${API_BASE}/customers`, getAuthHeaders());
 
 		if (!response.ok) {
 			console.log("Invalid response");
@@ -24,12 +25,35 @@ export const useApiService = () => {
 		return data;
 	}
 
-	async function getCustomerById(id) {}
+	async function getCustomerById(id) {
+		const response = await fetch(`${API_BASE}/customers/${id}`, getAuthHeaders());
 
-	async function searchCustomers(query, searchBy = "national_id") {}
+		if (!response.ok) {
+			console.log("Invalid response");
+			return;
+		}
+
+		const data = await response.json();
+		return data;
+	}
+
+	async function searchCustomers(query, searchBy = "nationalId") {
+		const customers = await getCustomers();
+		if (!customers) {
+			return [];
+		}
+
+		const normalizedQuery = query.toLowerCase().trim();
+		return customers.filter((customer) => {
+			const fieldValue = customer[searchBy]
+				? String(customer[searchBy]).toLowerCase()
+				: "";
+			return fieldValue.includes(normalizedQuery);
+		});
+	}
 
 	async function getAllBranches() {
-		const response = await fetch(`${API_BASE}/branches/getallbranchesinfo`, getAuthHeaders());
+		const response = await fetch(`${API_BASE}/branches`, getAuthHeaders());
 
 		if (!response.ok) {
 			console.log("Invalid response");
@@ -41,7 +65,7 @@ export const useApiService = () => {
 	}
 
 	async function getAllAccounts() {
-		const response = await fetch(`${API_BASE}/accounts/getallaccountsinfo`, getAuthHeaders());
+		const response = await fetch(`${API_BASE}/accounts`, getAuthHeaders());
 
 		if (!response.ok) {
 			console.log("Invalid response");
@@ -52,13 +76,23 @@ export const useApiService = () => {
 		return data;
 	}
 
-	async function getAccountsByCustomer(customerId) {}
-
-	async function getAllAccountTypes() {
+	async function getAccountsByCustomer(customerId) {
 		const response = await fetch(
-			`${API_BASE}/account-types/getallaccounttypesinfo`,
+			`${API_BASE}/accounts/customers/${customerId}`,
 			getAuthHeaders(),
 		);
+
+		if (!response.ok) {
+			console.log("Invalid response");
+			return;
+		}
+
+		const data = await response.json();
+		return data;
+	}
+
+	async function getAllAccountTypes() {
+		const response = await fetch(`${API_BASE}/account-types`, getAuthHeaders());
 
 		if (!response.ok) {
 			console.log("Invalid response");
@@ -70,10 +104,7 @@ export const useApiService = () => {
 	}
 
 	async function getAllTransactions() {
-		const response = await fetch(
-			`${API_BASE}/transactions/getalltransactions`,
-			getAuthHeaders(),
-		);
+		const response = await fetch(`${API_BASE}/transactions`, getAuthHeaders());
 
 		if (!response.ok) {
 			console.log("Invalid response");
@@ -85,7 +116,7 @@ export const useApiService = () => {
 	}
 
 	async function getAllLoans() {
-		const response = await fetch(`${API_BASE}/loans/getallloans`, getAuthHeaders());
+		const response = await fetch(`${API_BASE}/loans`, getAuthHeaders());
 
 		if (!response.ok) {
 			console.log("Invalid response");
@@ -97,13 +128,22 @@ export const useApiService = () => {
 	}
 
 	async function getLoansByCustomer(customerId) {
+		const response = await fetch(
+			`${API_BASE}/loans/customers/${customerId}`,
+			getAuthHeaders(),
+		);
+
+		if (!response.ok) {
+			console.log("Invalid response");
+			return;
+		}
+
+		const data = await response.json();
+		return data;
 	}
 
 	async function getAllLoanTypes() {
-		const response = await fetch(
-			`${API_BASE}/loan-types/getallloantypesinfo`,
-			getAuthHeaders(),
-		);
+		const response = await fetch(`${API_BASE}/loan-types`, getAuthHeaders());
 
 		if (!response.ok) {
 			console.log("Invalid response");
@@ -115,10 +155,7 @@ export const useApiService = () => {
 	}
 
 	async function getLoanPayments(loanId) {
-		const response = await fetch(
-			`${API_BASE}/loan-payments/getloanpayments/${loanId}`,
-			getAuthHeaders(),
-		);
+		const response = await fetch(`${API_BASE}/loans/${loanId}/payments`, getAuthHeaders());
 
 		if (!response.ok) {
 			console.log("Invalid response");
@@ -130,7 +167,7 @@ export const useApiService = () => {
 	}
 
 	async function createCustomer(customerData) {
-		const response = await fetch(`${API_BASE}/customers/addnewcustomer`, {
+		const response = await fetch(`${API_BASE}/customers`, {
 			method: "POST",
 			headers: {
 				"content-type": "application/json",
@@ -138,10 +175,10 @@ export const useApiService = () => {
 			},
 			body: JSON.stringify({
 				name: customerData.name,
-				phoneNumber: customerData.phone_number,
+				phoneNumber: customerData.phoneNumber,
 				address: customerData.address,
 				birthday: customerData.birthday,
-				nationalId: customerData.national_id,
+				nationalId: customerData.nationalId,
 				profession: customerData.profession,
 			}),
 		});
@@ -156,7 +193,7 @@ export const useApiService = () => {
 	}
 
 	async function updateCustomer(id, customerData) {
-		const response = await fetch(`${API_BASE}/customers/updatecustomer/${id}`, {
+		const response = await fetch(`${API_BASE}/customers/${id}`, {
 			method: "PUT",
 			headers: {
 				"content-type": "application/json",
@@ -164,10 +201,10 @@ export const useApiService = () => {
 			},
 			body: JSON.stringify({
 				name: customerData.name,
-				phoneNumber: customerData.phone_number,
+				phoneNumber: customerData.phoneNumber,
 				address: customerData.address,
 				birthday: customerData.birthday,
-				nationalId: customerData.national_id,
+				nationalId: customerData.nationalId,
 				profession: customerData.profession,
 			}),
 		});
@@ -182,7 +219,7 @@ export const useApiService = () => {
 	}
 
 	async function deleteCustomer(id) {
-		const response = await fetch(`${API_BASE}/customers/deletecustomer/${id}`, {
+		const response = await fetch(`${API_BASE}/customers/${id}`, {
 			method: "DELETE",
 			headers: {
 				"content-type": "application/json",
@@ -200,16 +237,16 @@ export const useApiService = () => {
 	}
 
 	async function createAccount(accountData) {
-		const response = await fetch(`${API_BASE}/accounts/addaccount`, {
+		const response = await fetch(`${API_BASE}/accounts`, {
 			method: "POST",
 			headers: {
 				"content-type": "application/json",
 				authorization: `Bearer ${token}`,
 			},
 			body: JSON.stringify({
-				customerId: accountData.customer_id,
-				branchId: accountData.branch_id,
-				typeId: accountData.type_id,
+				customerId: accountData.customerId,
+				branchId: accountData.branchId,
+				typeId: accountData.typeId,
 				balance: accountData.balance,
 			}),
 		});
@@ -264,19 +301,19 @@ export const useApiService = () => {
 	}
 
 	async function createLoan(loanData) {
-		const response = await fetch(`${API_BASE}/loans/addnewloan`, {
+		const response = await fetch(`${API_BASE}/loans`, {
 			method: "POST",
 			headers: {
 				"content-type": "application/json",
 				authorization: `Bearer ${token}`,
 			},
 			body: JSON.stringify({
-				customerId: loanData.CustomerID,
-				loanTypeId: loanData.LoanTypeID,
-				principalPayment: loanData.principal_amount,
-				currentBalance: loanData.current_balance,
-				originationDate: loanData.OriginationDate,
-				maturityDate: loanData.MaturityDate,
+				customerId: loanData.customerId,
+				loanTypeId: loanData.loanTypeId,
+				principalAmount: loanData.principalAmount,
+				currentBalance: loanData.currentBalance,
+				originationDate: loanData.originationDate,
+				maturityDate: loanData.maturityDate,
 				status: "Active",
 			}),
 		});
@@ -291,7 +328,7 @@ export const useApiService = () => {
 	}
 
 	async function approveLoan(loanId) {
-		const response = await fetch(`${API_BASE}/loans/approve/${loanId}`, {
+		const response = await fetch(`${API_BASE}/loans/${loanId}/approve`, {
 			method: "POST",
 			headers: {
 				"content-type": "application/json",
@@ -309,7 +346,7 @@ export const useApiService = () => {
 	}
 
 	async function rejectLoan(loanId, reason = "") {
-		const response = await fetch(`${API_BASE}/loans/reject/${loanId}`, {
+		const response = await fetch(`${API_BASE}/loans/${loanId}/reject`, {
 			method: "POST",
 			headers: {
 				"content-type": "application/json",
@@ -328,14 +365,13 @@ export const useApiService = () => {
 	}
 
 	async function recordLoanPayment(loanId, paymentData) {
-		const response = await fetch(`${API_BASE}/loans/payments/${loanId}`, {
+		const response = await fetch(`${API_BASE}/loans/${loanId}/payments`, {
 			method: "POST",
 			headers: {
 				"content-type": "application/json",
 				authorization: `Bearer ${token}`,
 			},
 			body: JSON.stringify({
-				loan_id: loanId,
 				paymentDate: paymentData.paymentDate,
 				totalAmountPaid: paymentData.totalAmountPaid,
 				principalPortion: paymentData.principalPortion,
@@ -354,7 +390,7 @@ export const useApiService = () => {
 	}
 
 	async function updateLoanStatus(loanId, newStatus) {
-		const response = await fetch(`${API_BASE}/loans/status/${loanId}`, {
+		const response = await fetch(`${API_BASE}/loans/${loanId}/status`, {
 			method: "PUT",
 			headers: {
 				"content-type": "application/json",
