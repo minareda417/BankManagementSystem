@@ -86,7 +86,10 @@ class LoanType(Base):
 class Loan(Base):
     __tablename__ = 'Loan'
     __table_args__ = (
-        CheckConstraint("Status IN ('Active', 'Closed', 'Defaulted', 'In Collections')", name='chk_loan_status'),
+        CheckConstraint(
+            "Status IN ('Pending Approval', 'Active', 'Closed', 'Defaulted', 'In Collections')",
+            name='chk_loan_status',
+        ),
     )
 
     LoanID = Column(Integer, primary_key=True, autoincrement=True)

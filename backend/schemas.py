@@ -33,7 +33,7 @@ class AccountTypeCreate(BaseModel):
 
 class AccountCreate(BaseModel):
     customerId: int
-    branch_Id: int
+    branchId: int
     typeId: int
     balance: float
 
