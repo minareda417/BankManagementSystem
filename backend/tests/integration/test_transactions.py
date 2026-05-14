@@ -25,6 +25,6 @@ def test_transfer_invalid_payload_attribute(client, db_session):
         "amount": 50.0,
         "status": "accepted",
     }
-    resp = client.post("/transactions/transfer", json=payload)
+    resp = client.post("/api/v1/transactions/transfer", json=payload)
 
     assert resp.status_code == 201

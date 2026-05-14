@@ -12,7 +12,7 @@ def test_admin_login_success(client, db_session):
         phone_number="07777777777",
     )
 
-    resp = client.post("/admin/login", json={"username": "admin1", "password": "secret"})
+    resp = client.post("/api/v1/auth/login", json={"username": "admin1", "password": "secret"})
     assert resp.status_code == 200
     body = resp.json()
-    assert "access_token" in body
+    assert "accessToken" in body
