@@ -6,14 +6,16 @@ import CustomerManagement from "./pages/CustomerManagement";
 import AccountManagement from "./pages/AccountManagement";
 import TransactionMonitoring from "./pages/TransactionMonitoring";
 import LoanApprovalSystem from "./pages/LoanApprovalSystem";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation, useNavigate } from "react-router-dom";
 import { AuthProvider } from "./context/Auth/AuthProvider";
 import { useAuth } from "./context/Auth/AuthContext";
 
-function App() {
-	const [currentPage, setCurrentPage] = useState("dashboard");
+function AppShell() {
 	const [adminUser, setAdminUser] = useState(null);
 	const { isAuthenticated, logout, username } = useAuth();
+	const location = useLocation();
+	const navigate = useNavigate();
+	const currentPage = location.pathname.replace("/", "") || "dashboard";
 
 	const handleLoginSuccess = (token) => {
 		setAdminUser(token);
@@ -21,36 +23,24 @@ function App() {
 
 	const handleLogout = (reason = "Admin logged out") => {
 		setAdminUser(null);
-		setCurrentPage("dashboard");
-    logout()
+		logout();
 		alert(reason);
+		navigate("/dashboard", { replace: true });
 	};
+
+	useEffect(() => {
+		if (isAuthenticated && location.pathname === "/") {
+			navigate("/dashboard", { replace: true });
+		}
+	}, [isAuthenticated, location.pathname, navigate]);
 
 	// If not logged in, show login page
 	if (!isAuthenticated) {
 		return <AdminLogin onLoginSuccess={handleLoginSuccess} />;
 	}
 
-	const renderPage = () => {
-		switch (currentPage) {
-			case "dashboard":
-				return <AdminDashboard />;
-			case "customers":
-				return <CustomerManagement />;
-			case "accounts":
-				return <AccountManagement />;
-			case "transactions":
-				return <TransactionMonitoring />;
-			case "loans":
-				return <LoanApprovalSystem />;
-			default:
-				return <AdminDashboard />;
-		}
-	};
-
 	return (
-		<BrowserRouter>
-			<div className="app">
+		<div className="app">
 				<nav className="navbar">
 					<div className="navbar-brand">
 						<h1>🏦 Bank Admin Panel</h1>
@@ -62,7 +52,7 @@ function App() {
 						<li>
 							<button
 								className={currentPage === "dashboard" ? "active" : ""}
-								onClick={() => setCurrentPage("dashboard")}
+								onClick={() => navigate("/dashboard")}
 							>
 								📊 Dashboard
 							</button>
@@ -70,7 +60,7 @@ function App() {
 						<li>
 							<button
 								className={currentPage === "customers" ? "active" : ""}
-								onClick={() => setCurrentPage("customers")}
+								onClick={() => navigate("/customers")}
 							>
 								👥 Customers
 							</button>
@@ -78,7 +68,7 @@ function App() {
 						<li>
 							<button
 								className={currentPage === "accounts" ? "active" : ""}
-								onClick={() => setCurrentPage("accounts")}
+								onClick={() => navigate("/accounts")}
 							>
 								💳 Accounts
 							</button>
@@ -86,7 +76,7 @@ function App() {
 						<li>
 							<button
 								className={currentPage === "transactions" ? "active" : ""}
-								onClick={() => setCurrentPage("transactions")}
+								onClick={() => navigate("/transactions")}
 							>
 								💸 Transactions
 							</button>
@@ -94,7 +84,7 @@ function App() {
 						<li>
 							<button
 								className={currentPage === "loans" ? "active" : ""}
-								onClick={() => setCurrentPage("loans")}
+								onClick={() => navigate("/loans")}
 							>
 								📋 Loan Approvals
 							</button>
@@ -111,22 +101,29 @@ function App() {
 					</ul>
 				</nav>
 
-				<Routes>
-					<Route path="/dashboard" element={<AdminDashboard />} />
-					<Route path="/customers" element={<CustomerManagement />} />
-					<Route path="/accounts" element={<AccountManagement />} />
-					<Route path="/transactions" element={<TransactionMonitoring />} />
-					<Route path="/loans" element={<LoanApprovalSystem />} />
-				</Routes>
-
-				<main className="main-content">{renderPage()}</main>
+				<main className="main-content">
+					<Routes>
+						<Route path="/dashboard" element={<AdminDashboard />} />
+						<Route path="/customers" element={<CustomerManagement />} />
+						<Route path="/accounts" element={<AccountManagement />} />
+						<Route path="/transactions" element={<TransactionMonitoring />} />
+						<Route path="/loans" element={<LoanApprovalSystem />} />
+					</Routes>
+				</main>
 
 				<footer className="footer">
 					<p>
 						&copy; 2026 Bank Management System - Admin Panel. All rights reserved.
 					</p>
 				</footer>
-			</div>
+		</div>
+	);
+}
+
+function App() {
+	return (
+		<BrowserRouter>
+			<AppShell />
 		</BrowserRouter>
 	);
 }
